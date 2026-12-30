@@ -207,6 +207,7 @@ class App(VentanaBase):
         self.ultimo = None         # último mutual clicado (para Ctrl+C)
         self.seguidores = set()
         self.seguidos = set()
+        self.estados = None        # cómo está cada lista de lo que se ve (ver _estados)
 
         # Lo que puede pedir la suite (ver SUITE/incrustar.py): un perfil nuevo con las listas
         # que ha sacado REDES del perfil que se veía
@@ -319,6 +320,10 @@ class App(VentanaBase):
         self.n_seguidos = self._tarjeta(tarjetas, 1, "seguidos", "SEGUIDOS")
         self.n_mutuals = self._tarjeta(tarjetas, 2, "mutuals", "MUTUALS")
         self._pintar_tarjetas()
+
+        # Cómo está cada lista de lo que se ve: completa, incompleta o sin comprobar
+        self.fila_estados = tk.Frame(raiz, bg=FONDO)
+        self.fila_estados.pack(fill="x")
 
         # Buscador
         busq = tk.Frame(raiz, bg=FONDO)
@@ -576,6 +581,7 @@ class App(VentanaBase):
         if fecha is None:
             self._vaciar()  # de esta red aún no tiene nada
         else:
+            self._estados(self.bd.estados(perfil_id, self.red))
             self.resultado(seguidores, seguidos)
 
     def _limpiar_perfil(self):
@@ -631,7 +637,13 @@ class App(VentanaBase):
         """Cómo se llama el perfil en la red que se ve (si no se sabe, el nombre del perfil)."""
         return self.cuentas.get(self.red) or self.perfil_nombre
 
+    def _estados(self, estados):
+        self.estados = estados  # {lista: estado} de lo que se ve, o None
+        _poner_estados(self.fila_estados, estados)
+        self.fila_estados.pack_configure(pady=(0, 10) if estados else 0)
+
     def _vaciar(self):
+        self._estados(None)
         self.seguidores, self.seguidos, self.mutuals = set(), set(), []
         self.ultimo = None
         self.elegidos.clear()
@@ -684,7 +696,8 @@ class App(VentanaBase):
     def perfil_al_tablon(self):
         """Lleva el perfil elegido al tablón, como una identidad."""
         if self.perfil_id is not None:
-            DialogoTablon(self, perfil=(self.perfil_nombre, dict(self.cuentas)))
+            DialogoTablon(self, perfil=(self.perfil_nombre, dict(self.cuentas), {
+                red: self.bd.estados(self.perfil_id, red) for red in REDES}))
 
     def borrar_perfil(self):
         if self.perfil_id is None:
@@ -991,12 +1004,14 @@ class DialogoPerfil(tk.Toplevel):
         self.perfil_id = perfil_id
         nombre, cuentas = "", {}
         self.guardadas = {}  # red -> (seguidores, seguidos) que ya tenía
+        self.estados_guardados = {}  # red -> cómo estaban
         if perfil_id is not None:
             cuentas = app.bd.cuentas(perfil_id)
             for red in REDES:
                 nombre, fecha, seguidores, seguidos = app.bd.cargar(perfil_id, red)
                 if fecha is not None:
                     self.guardadas[red] = seguidores, seguidos
+                    self.estados_guardados[red] = app.bd.estados(perfil_id, red)
         self.archivos = {red: {} for red in REDES}  # red -> {.har cargado: sus cuentas (ver Funciones)}
         self.elegida = {}  # red -> la cuenta que se ha elegido, si los .har son de varias
         self.red = None
@@ -1160,7 +1175,10 @@ class DialogoPerfil(tk.Toplevel):
         return cuentas[cuenta]["seguidores"], cuentas[cuenta]["seguidos"]
 
     def estados(self, red):
-        """{lista: su estado} de los .har cargados de esa red, o None si no están las dos listas."""
+        """{lista: su estado} de los .har cargados de esa red (o, sin ninguno, de lo que ya tenía
+        guardado); None si no están las dos listas."""
+        if not self.archivos[red]:
+            return self.estados_guardados.get(red)
         cuentas = self.cuentas(red)
         cuenta = self._cual(red, cuentas)
         return cuentas[cuenta]["estados"] if cuenta is not None and all(self.listas(red)) else None
@@ -1266,8 +1284,7 @@ class DialogoPerfil(tk.Toplevel):
         for red, texto in REDES.items():
             if self.archivos[red]:
                 (completas if all(self.listas(red)) else a_medias).add(red)
-            marca = "  !" if red in a_medias else (self._marca(self.estados(red)) if red in completas
-                                                      else "  ?" if red in self.guardadas else "")
+            marca = "  !" if red in a_medias else self._marca(self.estados(red))
             self.pestanas[red].configure(text=texto + marca)
         # Al crearlo hace falta al menos una red; editando, puede ser solo el nombre
         listo = (basedatos.limpiar(self.nombre.get()) and not a_medias
@@ -1295,7 +1312,8 @@ class DialogoPerfil(tk.Toplevel):
         usuario = basedatos.limpiar(self.usuarios[red].get())
         if usuario:
             cuentas[red] = usuario
-        self.app.bd.guardar_perfil(perfil_id, nombre, cuentas, {red: self.listas(red)})
+        self.app.bd.guardar_perfil(perfil_id, nombre, cuentas, {red: self.listas(red)},
+                                   {red: self.estados(red)})
         self.destroy()
         if self.app.red != red:
             self.app.elegir_red(red)
@@ -1325,7 +1343,8 @@ class DialogoPerfil(tk.Toplevel):
                 usuario = nombre
             if usuario or self.perfil_id is not None:  # vacío, editando: lo ha borrado
                 cuentas[red] = usuario
-        perfil_id = self.app.bd.guardar_perfil(perfil_id, nombre, cuentas, listas)
+        perfil_id = self.app.bd.guardar_perfil(perfil_id, nombre, cuentas, listas,
+                                               {red: self.estados(red) for red in listas})
         self.destroy()
         # Se queda a la vista una de las redes que se acaban de añadir
         if listas and self.app.red not in listas:
@@ -1384,7 +1403,7 @@ class ElegirPerfil(tk.Toplevel):
 
 class DialogoTablon(tk.Toplevel):
     """Elegir cómo mandar los usuarios al tablón (nota o personas) y a qué escritorio. Con un
-    perfil, (nombre, cuentas), va él como identidad: se eligen su nombre y el escritorio."""
+    perfil, (nombre, cuentas, estados), va él como identidad: se eligen su nombre y el escritorio."""
 
     def __init__(self, app, usuarios=(), perfil=None):
         super().__init__(app)
@@ -1487,13 +1506,15 @@ class DialogoTablon(tk.Toplevel):
             pass
 
     def _anadir_perfil(self):
-        elegido, (nombre, cuentas) = self.destino.current(), self.perfil
+        elegido, (nombre, cuentas, estados) = self.destino.current(), self.perfil
         nombre = self.nombre.get().strip() or nombre
         escritorio = self.nombre_nuevo.get().strip() or t("Escritorio")
         nuevo = elegido >= len(self.escritorios)
         try:
-            al_tablon.anadir_perfil(nombre, cuentas, None if nuevo else self.escritorios[elegido][0],
-                                    escritorio)
+            al_tablon.anadir_perfil(
+                nombre, cuentas, None if nuevo else self.escritorios[elegido][0], escritorio,
+                {red: [t(logica.texto_estado(*uno)) for uno in suyos.items()]
+                 for red, suyos in estados.items() if suyos})
         except Exception as error:
             messagebox.showerror("No se pudo añadir", str(error), parent=self)
             return
@@ -1516,13 +1537,19 @@ class DialogoTablon(tk.Toplevel):
                             "seguidos": ("Seguidos por @{}", "Seguido por @{}")}[self.app.viendo]
         rotulo, cada_uno = (t(x.format(perfil)) if perfil else "" for x in (rotulo, cada_uno))
         nombre = rotulo or "Mutuals"
+        # Con ellos va cómo está la lista de la que salen: los mutuals, de las dos. En la nota,
+        # siempre; en cada persona, solo si no está completa
+        estados = {lista: estado for lista, estado in (self.app.estados or {}).items()
+                   if self.app.viendo in (lista, "mutuals")}
+        lineas = [t(logica.texto_estado(*uno)) for uno in estados.items()
+                  if como == "nota" or uno[1]["estado"] != "completa"]
         try:
             al_tablon.anadir(
                 self.usuarios, como,
                 tablon_id=None if nuevo else self.escritorios[elegido][0],
                 nombre_nuevo=nombre,
-                cabecera=rotulo,
-                detalle=cada_uno)
+                cabecera="\n".join(filter(None, [rotulo, *lineas])),
+                detalle="\n".join(filter(None, [cada_uno, *lineas])))
         except Exception as error:
             messagebox.showerror("No se pudo añadir", str(error), parent=self)
             return

@@ -7,7 +7,9 @@ anterior (queda el historial para poder comparar en el futuro).
 Tablas:
     perfiles   id, nombre, creado
     cuentas    perfil_id, red, usuario   (su nombre en esa red, sin @)
-    capturas   id, perfil_id, fecha, red
+    capturas   id, perfil_id, fecha, red y, de cada lista (_seguidores y _seguidos):
+               estado, sacados, total (el que decía el perfil, o NULL) y exacto (0 si el total
+               estaba redondeado)
     personas   captura_id, nombre, es_seguidor, es_seguido
 
 Los mutuals de una captura son las personas con es_seguidor y es_seguido.
@@ -52,6 +54,14 @@ CREATE TABLE IF NOT EXISTS personas (
 """
 
 
+LISTAS = ("seguidores", "seguidos")
+# Cómo está cada lista de una captura (ver Funciones.ESTADOS). Las pone _poner_al_dia, también en una
+# base nueva: así hay un solo sitio que las crea
+COLUMNAS_ESTADO = [(f"{dato}_{lista}", tipo) for lista in LISTAS for dato, tipo in (
+    ("estado", "TEXT NOT NULL DEFAULT 'sin_comprobar'"), ("sacados", "INTEGER"),
+    ("total", "INTEGER"), ("exacto", "INTEGER NOT NULL DEFAULT 0"))]
+
+
 def limpiar(nombre):
     """Quita espacios y la @ del principio: "  @pepe " -> "pepe"."""
     return nombre.strip().lstrip("@")
@@ -71,15 +81,26 @@ class BaseDatos:
         self._poner_al_dia()
 
     def _poner_al_dia(self):
-        """Los perfiles de antes de que hubiera varias redes eran todos de Instagram, y su
-        nombre, el de la cuenta."""
-        columnas = [c[1] for c in self.con.execute("PRAGMA table_info(capturas)")]
-        if "red" in columnas:
+        """Añade a una base de antes lo que le falte, sin tocar lo que tiene. Los perfiles de antes
+        de que hubiera varias redes eran todos de Instagram, y su nombre, el de la cuenta. Las
+        capturas de antes de que hubiera estados quedan sin comprobar."""
+        def faltan():
+            columnas = {c[1] for c in self.con.execute("PRAGMA table_info(capturas)")}
+            return "red" not in columnas, [(c, tipo) for c, tipo in COLUMNAS_ESTADO if c not in columnas]
+        if not any(faltan()):
             return
         with self.con:
-            self.con.execute("BEGIN")  # las dos cosas o ninguna
-            self.con.execute("ALTER TABLE capturas ADD COLUMN red TEXT NOT NULL DEFAULT 'ig'")
-            self.con.execute("INSERT OR IGNORE INTO cuentas SELECT id, 'ig', nombre FROM perfiles")
+            self.con.execute("BEGIN IMMEDIATE")  # todo o nada, y una sola ventana a la vez
+            sin_red, nuevas = faltan()  # otra vez: puede haberlo hecho otra mientras se esperaba
+            if sin_red:
+                self.con.execute("ALTER TABLE capturas ADD COLUMN red TEXT NOT NULL DEFAULT 'ig'")
+                self.con.execute("INSERT OR IGNORE INTO cuentas SELECT id, 'ig', nombre FROM perfiles")
+            for columna, tipo in nuevas:
+                self.con.execute(f"ALTER TABLE capturas ADD COLUMN {columna} {tipo}")
+            if nuevas:
+                for lista, es in zip(LISTAS, ("es_seguidor", "es_seguido")):
+                    self.con.execute(f"""UPDATE capturas SET sacados_{lista} = (SELECT COUNT(*) FROM personas
+                                         WHERE captura_id = capturas.id AND {es}) WHERE sacados_{lista} IS NULL""")
 
     def existe(self, nombre):
         """True si ya hay un perfil con ese nombre."""
@@ -91,11 +112,13 @@ class BaseDatos:
                                 (limpiar(nombre),)).fetchone()
         return fila and fila[0]
 
-    def guardar_perfil(self, perfil_id, nombre, cuentas, listas):
+    def guardar_perfil(self, perfil_id, nombre, cuentas, listas, estados=None):
         """Guarda todo lo de un perfil de una vez. Devuelve su id.
 
         perfil_id: None para crearlo. cuentas: {red: usuario} ("" para quitarlo).
         listas: {red: (seguidores, seguidos)}, solo las nuevas: cada una es otra captura.
+        estados: {red: {"seguidores": estado, "seguidos": estado}} (ver Funciones); de lo que no
+        se diga, sin comprobar.
         """
         nombre = limpiar(nombre)
         fecha = datetime.now().strftime(FORMATO)
@@ -114,9 +137,15 @@ class BaseDatos:
                     self.con.execute("DELETE FROM cuentas WHERE perfil_id = ? AND red = ?",
                                      (perfil_id, red))
             for red, (seguidores, seguidos) in listas.items():
+                valores = {"perfil_id": perfil_id, "fecha": fecha, "red": red}
+                for lista, nombres in zip(LISTAS, (seguidores, seguidos)):
+                    suyo = (estados or {}).get(red, {}).get(lista) or {}
+                    valores.update({f"estado_{lista}": suyo.get("estado", "sin_comprobar"),
+                                    f"sacados_{lista}": len(nombres), f"total_{lista}": suyo.get("total"),
+                                    f"exacto_{lista}": int(bool(suyo.get("exacto")))})
                 captura_id = self.con.execute(
-                    "INSERT INTO capturas (perfil_id, fecha, red) VALUES (?, ?, ?)",
-                    (perfil_id, fecha, red)).lastrowid
+                    f"INSERT INTO capturas ({', '.join(valores)}) VALUES ({', '.join('?' * len(valores))})",
+                    list(valores.values())).lastrowid
                 self.con.executemany(
                     "INSERT INTO personas VALUES (?, ?, ?, ?)",
                     [(captura_id, n, n in seguidores, n in seguidos)
@@ -179,6 +208,17 @@ class BaseDatos:
             if es_seguido:
                 seguidos.add(persona)
         return nombre, captura[1], seguidores, seguidos
+
+    def estados(self, perfil_id, red="ig"):
+        """{"seguidores": estado, "seguidos": estado} de la última captura de esa red, como los de
+        Funciones, o None si no tiene."""
+        columnas = ", ".join(c for c, _tipo in COLUMNAS_ESTADO)
+        fila = self.con.execute(f"SELECT {columnas} FROM capturas WHERE perfil_id = ? AND red = ? "
+                                "ORDER BY id DESC LIMIT 1", (perfil_id, red)).fetchone()
+        if fila is None:
+            return None
+        return {lista: {"estado": estado, "sacados": sacados or 0, "total": total, "exacto": bool(exacto)}
+                for lista, (estado, sacados, total, exacto) in zip(LISTAS, (fila[:4], fila[4:]))}
 
     def borrar(self, perfil_id):
         """Borra el perfil con todas sus capturas."""

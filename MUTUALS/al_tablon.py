@@ -50,12 +50,19 @@ def _medida(textos):
     return min(760, max(TAM_PERSONA[0], 120 + 13 * largo)), max(TAM_PERSONA[1], 76 + 33 * (datos + 1))
 
 
-def anadir_perfil(nombre, cuentas, tablon_id=None, nombre_nuevo="Escritorio"):
+def anadir_perfil(nombre, cuentas, tablon_id=None, nombre_nuevo="Escritorio", estados=None):
     """Pone un perfil guardado como una identidad: su nombre y, de cada cuenta, la red y su @usuario.
 
-    cuentas: {red: usuario}. tablon_id: None para un escritorio nuevo llamado nombre_nuevo.
+    cuentas: {red: usuario}. estados: {red: líneas que dicen cómo están sus listas}, debajo de su
+    cuenta. tablon_id: None para un escritorio nuevo llamado nombre_nuevo.
     Si donde va ya hay algo, se pone debajo. Devuelve el id del escritorio."""
-    texto = "\n".join([nombre] + [f"{nombre_red}: @{cuentas[red]}" for red, nombre_red in REDES.items() if cuentas.get(red)])
+    lineas = [nombre]
+    for red, nombre_red in REDES.items():
+        suyas = (estados or {}).get(red) or []
+        if cuentas.get(red) or suyas:
+            lineas.append(f"{nombre_red}: @{cuentas[red]}" if cuentas.get(red) else nombre_red)
+        lineas += suyas
+    texto = "\n".join(lineas)
     bd = _abrir()
     try:
         if tablon_id is None:
@@ -76,8 +83,8 @@ def anadir_perfil(nombre, cuentas, tablon_id=None, nombre_nuevo="Escritorio"):
 def anadir(usuarios, como, tablon_id=None, nombre_nuevo="Mutuals", cabecera="", detalle=""):
     """Pone los usuarios en un escritorio del tablón. Devuelve su id.
 
-    como: "nota" (una nota con la lista; cabecera es su primera línea) o
-          "personas" (una persona por usuario; detalle, una línea más debajo).
+    como: "nota" (una nota con la lista; cabecera, lo que va delante) o
+          "personas" (una persona por usuario; detalle, lo que va debajo).
     tablon_id: None para crear un escritorio nuevo llamado nombre_nuevo.
     Se colocan arriba a la izquierda de lo que se ve en ese escritorio.
     """
@@ -88,7 +95,7 @@ def anadir(usuarios, como, tablon_id=None, nombre_nuevo="Mutuals", cabecera="", 
         ox, oy, zoom = bd.vista(tablon_id)
         x0, y0 = ox + 60 / zoom, oy + 60 / zoom
         if como == "nota":
-            lineas = ([cabecera] if cabecera else []) + [f"@{u}" for u in usuarios]
+            lineas = cabecera.splitlines() + [f"@{u}" for u in usuarios]
             alto = 40 + 33 * len(lineas)  # letra de las notas: 22 px (unos 33 de alto)
             bd.crear_elemento(tablon_id, "nota", x0, y0, 240, alto, texto="\n".join(lineas),
                               color=COLOR_NOTA)
