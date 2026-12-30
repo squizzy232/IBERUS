@@ -56,6 +56,10 @@ python Funciones.py seguidores.har seguidos.har
 Si los `.har` tienen listas de varias cuentas no se mezclan: la ventana te deja elegir de cuál es el
 perfil, y en la terminal se dice con `--cuenta usuario`.
 
+Cada lista está **completa** (comprobada con el número que dice el perfil), **incompleta** o **sin
+comprobar**. Eso solo lo sabe REDES, que lo guarda dentro de sus `.har`; los que guardas tú a mano
+son siempre «sin comprobar».
+
 El resultado se guarda en el escritorio como `.txt`.
 
 ## Privacidad

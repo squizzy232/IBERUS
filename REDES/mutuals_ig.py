@@ -6,9 +6,10 @@ Lo que hace, con una pausa de PAUSA segundos (o más) entre cada cosa:
 2. Pulsa en "seguidores" con el ratón (moviéndolo hasta allí antes), espera a que salga la
    lista y la va bajando con la rueda: a golpes irregulares, unos rápidos y otros lentos,
    y alguna vez un poco hacia arriba. Va leyendo los nombres hasta que no salen más, y los
-   compara con los que dice el perfil: si faltan o la lista dejó de cargar, lo cuenta.
+   compara con los que dice el perfil: cada lista queda completa, incompleta o sin comprobar.
 3. La cierra (Escape) y hace lo mismo con "seguidos".
-4. Guarda las dos listas como .har (en el formato que lee MUTUALS) y lo cuenta.
+4. Guarda las dos listas como .har (en el formato que lee MUTUALS), con su estado dentro, y lo
+   cuenta.
 
 La página no se toca: los nombres se leen desde un mundo aparte (el de la aplicación, que
 el código de Instagram no ve), y el ratón, la rueda y el teclado son eventos de verdad que
@@ -79,18 +80,19 @@ def usuario_del_perfil(url, dominio="instagram.com"):
     return trozos[0]
 
 
-def har(usuario, lista, nombres):
-    """Un .har (lo justo para MUTUALS: ver Funciones.extraer_cuentas) con esa lista."""
+def har(usuario, lista, nombres, estado):
+    """Un .har (lo justo para MUTUALS: ver Funciones.extraer_cuentas) con esa lista y su estado
+    (ver valorar), en "_iberus": así no se pierde si se carga otro día."""
     url = f"https://www.instagram.com/api/v1/friendships/{usuario}/{lista}/"
     cuerpo = json.dumps({"users": [{"username": n} for n in sorted(nombres)]})
     return {"log": {"version": "1.2", "creator": {"name": "IBERUS", "version": "1"},
-                    "entries": [{"request": {"method": "GET", "url": url},
+                    "entries": [{"_iberus": estado, "request": {"method": "GET", "url": url},
                                  "response": {"status": 200,
                                               "content": {"mimeType": "application/json",
                                                           "text": cuerpo}}}]}}
 
 
-def har_x(usuario, lista, nombres):
+def har_x(usuario, lista, nombres, estado):
     """Un .har con esa lista como las de la web de X (lista: "Followers" o "Following"), que
     es como las lee MUTUALS (ver Funciones.extraer_cuentas)."""
     url = f"https://x.com/i/api/graphql/iberus/{lista}?" + urlencode(
@@ -99,7 +101,7 @@ def har_x(usuario, lista, nombres):
         "result": {"legacy": {"screen_name": n}}}}}} for i, n in enumerate(sorted(nombres))]
     cuerpo = json.dumps({"data": {"entries": entradas}})
     return {"log": {"version": "1.2", "creator": {"name": "IBERUS", "version": "1"},
-                    "entries": [{"request": {"method": "GET", "url": url},
+                    "entries": [{"_iberus": estado, "request": {"method": "GET", "url": url},
                                  "response": {"status": 200,
                                               "content": {"mimeType": "application/json",
                                                           "text": cuerpo}}}]}}
@@ -251,6 +253,20 @@ def faltan(sacados, total):
     cuantos, exacto = total
     margen = max(1, cuantos * MARGEN) if exacto else cuantos * 0.06  # abreviado: está redondeado
     return cuantos - sacados > margen
+
+
+def valorar(sacados, total, cortada):
+    """El estado de una lista: {"estado", "sacados", "total", "exacto"}. total: el de numero(), o None.
+
+    "completa": comprobada con el número entero que dice el perfil. "incompleta": faltan, o dejó
+    de cargar antes del final. "sin_comprobar": llegó al final, pero no se sabe cuántos son (o
+    solo redondeado: "12,3 mil" no dice si falta alguno)."""
+    cuantos, exacto = total or (None, False)
+    if faltan(sacados, total) or cortada and not (exacto and sacados >= cuantos):
+        estado = "incompleta"
+    else:
+        estado = "completa" if exacto else "sin_comprobar"
+    return {"estado": estado, "sacados": sacados, "total": cuantos, "exacto": exacto}
 
 
 class Cancelado(Exception):
@@ -407,8 +423,8 @@ class SacarMutuals:
     def hacer(self):
         """Todo, de principio a fin (en un hilo aparte). Cuenta con avisar:
         {"estado": "sin_perfil"}, {"estado": "lista", "lista": ..., "nombres": n},
-        {"estado": "listo", "usuario": u, "rutas": [...], "incompletas": [[lista, sacados,
-        los que dice el perfil o None], ...]}, {"estado": "parado"} o
+        {"estado": "listo", "usuario": u, "rutas": [...], "estados": {lista: el de valorar()}},
+        {"estado": "parado"} o
         {"estado": "fallo", "motivo": ...}."""
         try:
             usuario = usuario_del_perfil(self.mano.url(), self.dominio)
@@ -431,14 +447,17 @@ class SacarMutuals:
                     listas[lista] = self._sacar(usuario, lista)
             self.carpeta.mkdir(parents=True, exist_ok=True)
             self.carpeta.chmod(0o700)  # nombres de otras personas: solo para tu usuario
+            estados = {lista: valorar(len(nombres), self.totales[lista], lista in self.cortadas)
+                       for lista, nombres in listas.items()}
             rutas = []
             for lista, nombres in listas.items():
                 if x:
                     ruta = self.carpeta / f"{usuario}_x_{lista}.har"
-                    contenido = har_x(usuario, "Followers" if lista == "followers" else "Following", nombres)
+                    contenido = har_x(usuario, "Followers" if lista == "followers" else "Following", nombres,
+                                      estados[lista])
                 else:
                     ruta = self.carpeta / f"{usuario}_{lista}.har"
-                    contenido = har(usuario, lista, nombres)
+                    contenido = har(usuario, lista, nombres, estados[lista])
                 ruta.write_text(json.dumps(contenido), encoding="utf-8")
                 ruta.chmod(0o600)
                 rutas.append(str(ruta))
@@ -446,7 +465,7 @@ class SacarMutuals:
                          "red": "x" if x else "ig",
                          "seguidores": len(listas["followers"]),
                          "seguidos": len(listas["following"]),
-                         "incompletas": self._incompletas(listas)})
+                         "estados": estados})
         except Cancelado:
             self.avisar({"estado": "parado"})
         except SinLista as error:
@@ -479,17 +498,6 @@ class SacarMutuals:
         if not abajo:
             self.cortadas.add(lista)
         return True
-
-    def _incompletas(self, listas):
-        """[[lista, sacados, los que dice el perfil o None], ...] de las que no están enteras."""
-        malas = []
-        for lista, nombres in listas.items():
-            total = self.totales[lista]
-            completa = total is not None and total[1] and len(nombres) >= total[0]
-            if faltan(len(nombres), total) or lista in self.cortadas and not completa:
-                # El total, solo si dice algo: que sea mayor que los que se han sacado
-                malas.append([lista, len(nombres), total[0] if total and total[0] > len(nombres) else None])
-        return malas
 
     def _apuntar_enlaces(self, usuario, lista):
         """En el registro, lo que se ve en la página: para saber por qué no se encuentra."""

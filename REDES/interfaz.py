@@ -327,9 +327,13 @@ class App(VentanaBase):
             self._quitar_capa()
             datos = {k: aviso[k] for k in ("usuario", "rutas", "seguidores", "seguidos")}
             datos["red"] = aviso.get("red", "ig")
-            datos["incompletas"] = aviso.get("incompletas") or []
+            # Para la suite, la peor de las dos (cada .har lleva la suya dentro, para MUTUALS)
+            cuales = {e["estado"] for e in aviso.get("estados", {}).values()}
+            datos["estado"] = next((e for e in ("incompleta", "sin_comprobar", "completa") if e in cuales),
+                                   "sin_comprobar")
             if not self._avisar_suite({"mutuals_listos": datos}):
-                self._mensaje("Listas incompletas" if datos["incompletas"] else "Listas guardadas",
+                self._mensaje({"incompleta": "Listas incompletas", "sin_comprobar": "Listas sin comprobar"}
+                              .get(datos["estado"], "Listas guardadas"),
                               f"{aviso['seguidores']} seguidores y {aviso['seguidos']} seguidos, "
                               f"en {Path(aviso['rutas'][0]).parent}")
             self._acabado()  # de decirlo se encarga la suite, con MUTUALS

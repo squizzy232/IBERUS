@@ -105,6 +105,20 @@ def _hars_soltados(widget, evento):
     return [r for r in rutas if r.suffix.lower() == ".har" and r.is_file()]
 
 
+def _poner_estados(marco, estados):
+    """En marco, una línea por lista con cómo está: {lista: estado} (ver Funciones), o None."""
+    for w in marco.winfo_children():
+        w.destroy()
+    for lista, estado in (estados or {}).items():
+        tk.Label(marco, text=logica.texto_estado(lista, estado), bg=FONDO, anchor="w", font=(FUENTE, 10),
+                 fg={"completa": TEXTO, "incompleta": AVISO}.get(estado["estado"], GRIS)).pack(fill="x")
+    if any(e["estado"] == "incompleta" for e in (estados or {}).values()):
+        tk.Label(marco, text="Puede haber mutuals que no salgan.", bg=FONDO, fg=AVISO, anchor="w",
+                 font=(FUENTE, 10)).pack(fill="x")
+    if not marco.winfo_children():
+        marco.configure(height=1)  # vacío no se encoge solo
+
+
 def _campo(padre, variable, **kw):
     """Campo de texto oscuro con borde que se ilumina al escribir."""
     return tk.Entry(padre, textvariable=variable, bg=SUPERFICIE2, fg=TEXTO,
@@ -637,8 +651,6 @@ class App(VentanaBase):
         if usuario and not self.bd.existe(usuario):
             dialogo.nombre.set(usuario)
         dialogo.usuarios[datos.get("red", "ig")].set(usuario)
-        dialogo.incompletas = datos.get("incompletas") or ()
-        dialogo._actualizar()
 
     def editar_perfil(self):
         """Su ventana, con una pestaña por red, abierta por la que se está viendo."""
@@ -987,7 +999,6 @@ class DialogoPerfil(tk.Toplevel):
                     self.guardadas[red] = seguidores, seguidos
         self.archivos = {red: {} for red in REDES}  # red -> {.har cargado: sus cuentas (ver Funciones)}
         self.elegida = {}  # red -> la cuenta que se ha elegido, si los .har son de varias
-        self.incompletas = ()  # (lista, sacados, los que dice el perfil o None), si REDES no llegó al final
         self.red = None
 
         titulo = "Nuevo perfil" if perfil_id is None else "Editar perfil"
@@ -1058,6 +1069,8 @@ class DialogoPerfil(tk.Toplevel):
         self.lbl_resumen = tk.Label(raiz, bg=FONDO, fg=TEXTO, font=(FUENTE, 10), anchor="w",
                                     justify="left", wraplength=440)
         self.lbl_resumen.pack(fill="x", pady=(10, 0))
+        self.fila_estados = tk.Frame(raiz, bg=FONDO)  # cómo está cada lista (ver _poner_estados)
+        self.fila_estados.pack(fill="x")
 
         botones = tk.Frame(raiz, bg=FONDO)
         botones.pack(fill="x", pady=(18, 0))
@@ -1229,12 +1242,8 @@ class DialogoPerfil(tk.Toplevel):
                 text=f"Guardado: {cuantos(*guardada)}" if guardada else "", fg=GRIS)
         elif cuentas and cual is None:
             self.lbl_resumen.configure(text="")  # primero, elegir la cuenta
-        elif seguidores and seguidos and self.incompletas:
-            faltan = "\n".join("⚠ " + self._incompleta(*una) for una in self.incompletas)
-            self.lbl_resumen.configure(text=f"{cuantos(seguidores, seguidos)}\n{faltan}\n"
-                                       "Puede haber mutuals que no salgan.", fg=AVISO)
         elif seguidores and seguidos:
-            self.lbl_resumen.configure(text=f"✔ {cuantos(seguidores, seguidos)}", fg=TEXTO)
+            self.lbl_resumen.configure(text=cuantos(seguidores, seguidos), fg=TEXTO)
         elif seguidores or seguidos:
             falta = "Seguidos" if seguidores else "Seguidores"
             self.lbl_resumen.configure(text=f"Falta el .har de {falta}", fg=AVISO)
@@ -1242,6 +1251,8 @@ class DialogoPerfil(tk.Toplevel):
             self.lbl_resumen.configure(
                 text="No encuentro listas en estos archivos. ¿Bajaste hasta el final?",
                 fg=AVISO)
+
+        _poner_estados(self.fila_estados, cuentas[cual]["estados"] if seguidores and seguidos else None)
 
         # En cada pestaña, cómo va: con todo (✔), a medias (!) o sin nada
         completas, a_medias = set(), set()
@@ -1254,12 +1265,6 @@ class DialogoPerfil(tk.Toplevel):
         listo = (basedatos.limpiar(self.nombre.get()) and not a_medias
                  and (completas or self.perfil_id is not None))
         self.btn_crear.configure(state="normal" if listo else "disabled")
-
-    @staticmethod
-    def _incompleta(lista, sacados, total):
-        nombre = "Seguidores" if lista == "followers" else "Seguidos"
-        return (f"{nombre} incompletos: {sacados} de {total}" if total
-                else f"{nombre} incompletos: la lista dejó de cargar")
 
     def a_perfil_existente(self):
         """Elegir uno de los perfiles que ya hay y guardar en él estas listas."""

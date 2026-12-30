@@ -128,9 +128,36 @@ def _cuenta_x(consulta):
     return str(variables.get("userId") or "") if isinstance(variables, dict) else ""
 
 
+# Cómo está cada lista (lo decide REDES: ver valorar en REDES/mutuals_ig.py)
+ESTADOS = ("completa", "incompleta", "sin_comprobar")
+
+
+def sin_comprobar(sacados, total=None, exacto=False):
+    return {"estado": "sin_comprobar", "sacados": sacados, "total": total, "exacto": exacto}
+
+
+def _estado_de(entrada, sacados):
+    """El estado que lleva dentro un .har de REDES, o None: en los que se guardan a mano no hay
+    forma de saberlo. Si no cuadra con los nombres que trae, tampoco vale."""
+    dato = entrada.get("_iberus")
+    if not isinstance(dato, dict) or dato.get("estado") not in ESTADOS or dato.get("sacados") != sacados:
+        return None
+    total = dato.get("total")
+    total = total if type(total) is int and total >= 0 else None
+    exacto = total is not None and dato.get("exacto") is True
+    if dato["estado"] == "completa" and not exacto:
+        return None  # sin total no se ha podido comprobar
+    return {"estado": dato["estado"], "sacados": sacados, "total": total, "exacto": exacto}
+
+
+def _una(nombres=()):
+    return {"nombres": set(nombres), "seguidores": set(), "seguidos": set(),
+            "partes": {"seguidores": [], "seguidos": []}}
+
+
 def extraer_cuentas(ruta):
     """Las listas de un HAR, sin mezclar cuentas: {red: {cuenta: {"nombres": posibles usuarios,
-    "seguidores": set, "seguidos": set}}}. La cuenta es la de la petición: su número (o su
+    "seguidores": set, "seguidos": set, "partes": {lista: [su estado o None, ...]}}}}. La cuenta es la de la petición: su número (o su
     usuario, en los HAR que hace REDES), o "" si no se sabe."""
     redes = {"ig": {}, "x": {}}
     for entrada in leer_entradas(ruta):
@@ -150,8 +177,12 @@ def extraer_cuentas(ruta):
         nombres = {n for n in nombres if n}
         if not nombres:
             continue  # una página vacía o rota no dice nada
-        suya = redes[red].setdefault(cuenta, {"nombres": set(), "seguidores": set(), "seguidos": set()})
-        suya["seguidos" if cual else "seguidores"].update(nombres)
+        suya = redes[red].setdefault(cuenta, _una())
+        lista = "seguidos" if cual else "seguidores"
+        suya[lista].update(nombres)
+        estado, partes = _estado_de(entrada, len(nombres)), suya["partes"][lista]
+        if estado is not None or None not in partes:  # las páginas de uno a mano, todas una
+            partes.append(estado)
         usuario = _usuario_de(entrada, red) or (cuenta.lower() if cuenta and not cuenta.isdigit() else None)
         if usuario:
             suya["nombres"].add(usuario)
@@ -159,15 +190,14 @@ def extraer_cuentas(ruta):
 
 
 def juntar(partes):
-    """Une las cuentas de varios HAR (de una red): {cuenta: {"nombre", "seguidores", "seguidos"}}.
+    """Une las cuentas de varios HAR (de una red): {cuenta: {"nombre", "seguidores", "seguidos",
+    "estados": {lista: su estado}}}.
     Dos números distintos nunca se juntan. Una cuenta que solo se conoce por su usuario va con
     el número que tenga ese mismo usuario, si es uno solo."""
     todas = {}
     for cuentas in partes:
         for cuenta, suya in cuentas.items():
-            una = todas.setdefault(cuenta, {"nombres": set(), "seguidores": set(), "seguidos": set()})
-            for que in una:
-                una[que] |= suya[que]
+            _sumar(todas.setdefault(cuenta, _una()), suya)
     # Un usuario que sale en dos números no sirve para saber de quién es ninguno
     de_quien = {}
     for cuenta, una in todas.items():
@@ -177,15 +207,38 @@ def juntar(partes):
     for cuenta in [c for c in todas if c and not c.isdigit()]:
         numeros = de_quien.get(cuenta.lower(), ())
         if len(numeros) == 1:
-            suya, otra = todas[next(iter(numeros))], todas.pop(cuenta)
-            suya["seguidores"] |= otra["seguidores"]
-            suya["seguidos"] |= otra["seguidos"]
+            _sumar(todas[next(iter(numeros))], todas.pop(cuenta))
     juntas = {}
     for cuenta, una in todas.items():
         claros = [n for n in una["nombres"] if len(de_quien.get(n, ())) < 2]
         juntas[cuenta] = {"nombre": claros[0] if len(claros) == 1 else None,
-                          "seguidores": una["seguidores"], "seguidos": una["seguidos"]}
+                          "seguidores": una["seguidores"], "seguidos": una["seguidos"],
+                          "estados": {lista: _valorar(una["partes"][lista], len(una[lista]))
+                                      for lista in ("seguidores", "seguidos")}}
     return juntas
+
+
+def _sumar(una, otra):
+    for que in ("nombres", "seguidores", "seguidos"):
+        una[que] |= otra[que]
+    for lista, partes in otra["partes"].items():
+        una["partes"][lista] += partes
+
+
+def _valorar(partes, sacados):
+    """El estado de una lista: el de su .har. De varios, no se sabe."""
+    return partes[0] if len(partes) == 1 and partes[0] else sin_comprobar(sacados)
+
+
+def texto_estado(lista, estado):
+    """Una línea que dice cómo está esa lista ("seguidores" o "seguidos")."""
+    nombre, sacados, total = lista.capitalize(), estado["sacados"], estado["total"]
+    de = "" if total is None else f" de {total}" if estado["exacto"] else f" de unos {total}"
+    if estado["estado"] == "completa":
+        return f"✔ {nombre} completos: {sacados}{de}"
+    if estado["estado"] == "incompleta":
+        return f"⚠ {nombre} incompletos: {sacados}{de or ', la lista dejó de cargar'}"
+    return f"? {nombre} sin comprobar: {sacados}{de}"
 
 
 def rotulo(cuenta, datos):

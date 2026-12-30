@@ -78,6 +78,7 @@ TEXTOS = {
         "Un problème est survenu. Ce qui s'est passé est dans REDES/perfil/instagram.log",
         "Etwas ist schiefgelaufen. Was passiert ist, steht in REDES/perfil/instagram.log"),
     "Listas incompletas": ("Incomplete lists", "Listes incomplètes", "Unvollständige Listen"),
+    "Listas sin comprobar": ("Unverified lists", "Listes non vérifiées", "Ungeprüfte Listen"),
 }
 
 
@@ -106,6 +107,7 @@ TEXTOS_RU = {
     "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "Список не открылся. Попробуйте ещё раз чуть позже.",
     "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "Что-то пошло не так. Подробности — в REDES/perfil/instagram.log",
     "Listas incompletas": "Списки неполные",
+    "Listas sin comprobar": "Списки не проверены",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -141,4 +143,5 @@ TEXTOS_AR = {
     "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "لم تُفتح القائمة. حاول مجددًا بعد قليل.",
     "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "حدث خطأ ما. تجد ما حدث في REDES/perfil/instagram.log",
     "Listas incompletas": "قوائم غير مكتملة",
+    "Listas sin comprobar": "قوائم لم يتم التحقق منها",
 }
