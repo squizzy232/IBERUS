@@ -637,6 +637,8 @@ class App(VentanaBase):
         if usuario and not self.bd.existe(usuario):
             dialogo.nombre.set(usuario)
         dialogo.usuarios[datos.get("red", "ig")].set(usuario)
+        dialogo.incompletas = datos.get("incompletas") or ()
+        dialogo._actualizar()
 
     def editar_perfil(self):
         """Su ventana, con una pestaña por red, abierta por la que se está viendo."""
@@ -983,7 +985,9 @@ class DialogoPerfil(tk.Toplevel):
                 nombre, fecha, seguidores, seguidos = app.bd.cargar(perfil_id, red)
                 if fecha is not None:
                     self.guardadas[red] = seguidores, seguidos
-        self.archivos = {red: {} for red in REDES}  # red -> {.har cargado: sus dos listas}
+        self.archivos = {red: {} for red in REDES}  # red -> {.har cargado: sus cuentas (ver Funciones)}
+        self.elegida = {}  # red -> la cuenta que se ha elegido, si los .har son de varias
+        self.incompletas = ()  # (lista, sacados, los que dice el perfil o None), si REDES no llegó al final
         self.red = None
 
         titulo = "Nuevo perfil" if perfil_id is None else "Editar perfil"
@@ -1023,6 +1027,8 @@ class DialogoPerfil(tk.Toplevel):
         tk.Label(fila, text="@", bg=FONDO, fg=GRIS,
                  font=(FUENTE, 11, "bold")).pack(side="left")
         self.usuarios = {red: tk.StringVar(value=cuentas.get(red, "")) for red in REDES}
+        for variable in self.usuarios.values():  # al escribirlo puede saberse de qué cuenta es
+            variable.trace_add("write", lambda *_: self._actualizar())
         self.campo_usuario = _campo(fila, self.usuarios["ig"])
         self.campo_usuario.copiable = True  # con el clic derecho, sin marcarlo (ver SUITE/seleccion.py)
         self.campo_usuario.pack(side="left", fill="x", expand=True, padx=(4, 0), ipady=6)
@@ -1046,7 +1052,11 @@ class DialogoPerfil(tk.Toplevel):
         self.lbl_archivos.pack(side="left", fill="x", expand=True)
         Boton(fila, "Quitar", self.quitar).pack(side="right")
 
-        self.lbl_resumen = tk.Label(raiz, bg=FONDO, fg=TEXTO, font=(FUENTE, 10), anchor="w")
+        # Si los .har son de varias cuentas, de cuál es el perfil (solo sale entonces)
+        self.fila_cuentas = tk.Frame(raiz, bg=FONDO)
+
+        self.lbl_resumen = tk.Label(raiz, bg=FONDO, fg=TEXTO, font=(FUENTE, 10), anchor="w",
+                                    justify="left", wraplength=440)
         self.lbl_resumen.pack(fill="x", pady=(10, 0))
 
         botones = tk.Frame(raiz, bg=FONDO)
@@ -1128,12 +1138,49 @@ class DialogoPerfil(tk.Toplevel):
         return list(self.archivos[self.red])
 
     def listas(self, red):
-        """(seguidores, seguidos) de los .har cargados de esa red, todos juntos."""
-        seguidores, seguidos = set(), set()
-        for suyos, suyas in self.archivos[red].values():
-            seguidores |= suyos
-            seguidos |= suyas
-        return seguidores, seguidos
+        """(seguidores, seguidos) de los .har cargados de esa red, todos juntos; vacías si son de
+        varias cuentas y aún no se sabe de cuál es este perfil."""
+        cuentas = self.cuentas(red)
+        cuenta = self._cual(red, cuentas)
+        if cuenta is None:
+            return set(), set()
+        return cuentas[cuenta]["seguidores"], cuentas[cuenta]["seguidos"]
+
+    def cuentas(self, red):
+        """Las cuentas que hay en los .har cargados de esa red (ver Funciones.juntar)."""
+        return logica.juntar(self.archivos[red].values())
+
+    def _cual(self, red, cuentas):
+        """De cuál es el perfil: la única que hay, la elegida o la del usuario que se ha escrito."""
+        if len(cuentas) == 1:
+            return next(iter(cuentas))
+        if self.elegida.get(red) in cuentas:
+            return self.elegida[red]
+        usuario = basedatos.limpiar(self.usuarios[red].get()).lower()
+        return next((c for c, d in cuentas.items() if usuario and usuario == d["nombre"]), None)
+
+    def elegir_cuenta(self, cuenta):
+        self.elegida[self.red] = cuenta
+        nombre = self.cuentas(self.red)[cuenta]["nombre"]
+        if nombre:
+            self.usuarios[self.red].set(nombre)
+        self._actualizar()
+
+    def _poner_cuentas(self, cuentas, cual):
+        """Un botón por cuenta, para elegir, si hay más de una."""
+        for w in self.fila_cuentas.winfo_children():
+            w.destroy()
+        if len(cuentas) < 2:
+            self.fila_cuentas.pack_forget()
+            return
+        tk.Label(self.fila_cuentas, text="Hay listas de varias cuentas y no se mezclan. ¿De cuál es este perfil?",
+                 bg=FONDO, fg=AVISO, font=(FUENTE, 10), anchor="w", justify="left",
+                 wraplength=440).pack(fill="x", pady=(0, 4))
+        for cuenta, datos in cuentas.items():
+            Boton(self.fila_cuentas, f"{logica.rotulo(cuenta, datos)}  ·  {len(datos['seguidores'])} seguidores · "
+                  f"{len(datos['seguidos'])} seguidos", lambda c=cuenta: self.elegir_cuenta(c),
+                  principal=cuenta == cual).pack(fill="x", pady=2)
+        self.fila_cuentas.pack(fill="x", pady=(10, 0), before=self.lbl_resumen)
 
     def anadir(self, rutas):
         """Añade .har a los ya cargados (se van sumando). Cada uno va a la pestaña de la red
@@ -1141,7 +1188,7 @@ class DialogoPerfil(tk.Toplevel):
         leidas = {}
         try:
             for ruta in map(Path, rutas):
-                leidas[ruta] = logica.extraer_de_todas(ruta)
+                leidas[ruta] = logica.extraer_cuentas(ruta)
         except (ValueError, KeyError, TypeError, AttributeError, OSError) as e:
             messagebox.showerror("No es un HAR válido",
                                  f"No he podido leer los archivos:\n{e}\n\n"
@@ -1150,7 +1197,7 @@ class DialogoPerfil(tk.Toplevel):
             return
         destinos = set()
         for ruta, por_red in leidas.items():
-            suyas = [red for red, listas in por_red.items() if any(listas)] or [self.red]
+            suyas = [red for red, cuentas in por_red.items() if cuentas] or [self.red]
             for red in suyas:
                 self.archivos[red][ruta] = por_red[red]
             destinos.update(suyas)
@@ -1160,6 +1207,7 @@ class DialogoPerfil(tk.Toplevel):
 
     def quitar(self):
         self.archivos[self.red] = {}
+        self.elegida.pop(self.red, None)
         self._actualizar()
 
     def _actualizar(self):
@@ -1169,6 +1217,9 @@ class DialogoPerfil(tk.Toplevel):
         rutas = self.rutas
         self.lbl_archivos.configure(text="   ".join(r.name for r in rutas), fg=TEXTO)
 
+        cuentas = self.cuentas(self.red)
+        cual = self._cual(self.red, cuentas)
+        self._poner_cuentas(cuentas, cual)
         seguidores, seguidos = self.listas(self.red)
         cuantos = lambda a, b: (f"{len(a)} seguidores · {len(b)} seguidos"  # noqa: E731
                                 f" · {len(a & b)} mutuals")
@@ -1176,6 +1227,12 @@ class DialogoPerfil(tk.Toplevel):
             guardada = self.guardadas.get(self.red)
             self.lbl_resumen.configure(
                 text=f"Guardado: {cuantos(*guardada)}" if guardada else "", fg=GRIS)
+        elif cuentas and cual is None:
+            self.lbl_resumen.configure(text="")  # primero, elegir la cuenta
+        elif seguidores and seguidos and self.incompletas:
+            faltan = "\n".join("⚠ " + self._incompleta(*una) for una in self.incompletas)
+            self.lbl_resumen.configure(text=f"{cuantos(seguidores, seguidos)}\n{faltan}\n"
+                                       "Puede haber mutuals que no salgan.", fg=AVISO)
         elif seguidores and seguidos:
             self.lbl_resumen.configure(text=f"✔ {cuantos(seguidores, seguidos)}", fg=TEXTO)
         elif seguidores or seguidos:
@@ -1197,6 +1254,12 @@ class DialogoPerfil(tk.Toplevel):
         listo = (basedatos.limpiar(self.nombre.get()) and not a_medias
                  and (completas or self.perfil_id is not None))
         self.btn_crear.configure(state="normal" if listo else "disabled")
+
+    @staticmethod
+    def _incompleta(lista, sacados, total):
+        nombre = "Seguidores" if lista == "followers" else "Seguidos"
+        return (f"{nombre} incompletos: {sacados} de {total}" if total
+                else f"{nombre} incompletos: la lista dejó de cargar")
 
     def a_perfil_existente(self):
         """Elegir uno de los perfiles que ya hay y guardar en él estas listas."""

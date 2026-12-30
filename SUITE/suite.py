@@ -2145,7 +2145,8 @@ class Suite(VentanaBase):
                     self._mutuals_listos(datos)
                 else:  # está con otra cosa: que no se le cambie la pantalla
                     self.mutuals_pendientes.append(datos)
-                    self.tareas.hecho("MUTUALS", f"Mutuals de @{datos['usuario']} listos")
+                    self.tareas.hecho("MUTUALS", f"Mutuals de @{datos['usuario']} "
+                                      + ("incompletos" if datos.get("incompletas") else "listos"))
             if carpeta == "NAVEGADOR" and "pestana" in aviso:
                 self._marcar_pestana(aviso["pestana"])
             if "tarea" in aviso:

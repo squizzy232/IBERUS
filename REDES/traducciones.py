@@ -77,6 +77,7 @@ TEXTOS = {
         "Something went wrong. What happened is in REDES/perfil/instagram.log",
         "Un problème est survenu. Ce qui s'est passé est dans REDES/perfil/instagram.log",
         "Etwas ist schiefgelaufen. Was passiert ist, steht in REDES/perfil/instagram.log"),
+    "Listas incompletas": ("Incomplete lists", "Listes incomplètes", "Unvollständige Listen"),
 }
 
 
@@ -104,6 +105,7 @@ TEXTOS_RU = {
     "No se ve la lista de seguidores o seguidos: ¿es una cuenta privada que no sigues, o no has iniciado sesión?": "Список подписчиков или подписок не виден: это закрытый аккаунт, на который вы не подписаны, или вы не вошли?",
     "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "Список не открылся. Попробуйте ещё раз чуть позже.",
     "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "Что-то пошло не так. Подробности — в REDES/perfil/instagram.log",
+    "Listas incompletas": "Списки неполные",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -138,4 +140,5 @@ TEXTOS_AR = {
     "No se ve la lista de seguidores o seguidos: ¿es una cuenta privada que no sigues, o no has iniciado sesión?": "لا تظهر قائمة المتابِعين أو المتابَعين: هل الحساب خاص ولا تتابعه، أم أنك لم تسجّل الدخول؟",
     "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "لم تُفتح القائمة. حاول مجددًا بعد قليل.",
     "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "حدث خطأ ما. تجد ما حدث في REDES/perfil/instagram.log",
+    "Listas incompletas": "قوائم غير مكتملة",
 }

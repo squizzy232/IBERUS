@@ -212,6 +212,12 @@ TEXTOS = {
                                             "Notiz mit {} Benutzern zu „{}\" hinzugefügt"),
     "{n} personas añadidas a «{}»": ("{} people added to «{}»", "{} personnes ajoutées à « {} »",
                                      "{} Personen zu „{}\" hinzugefügt"),
+    "Hay listas de varias cuentas y no se mezclan. ¿De cuál es este perfil?": ("There are lists from several accounts and they aren't mixed. Which one is this profile?", "Il y a des listes de plusieurs comptes et elles ne sont pas mélangées. Lequel est ce profil ?", "Es gibt Listen mehrerer Konten, sie werden nicht vermischt. Zu welchem gehört dieses Profil?"),
+    "{}  ·  {n} seguidores · {n} seguidos": ("{}  ·  {} followers · {} following", "{}  ·  {} abonnés · {} abonnements", "{}  ·  {} Follower · {} gefolgt"),
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\nPuede haber mutuals que no salgan.": ("{} followers · {} following · {} mutuals\n⚠ {}\nSome mutuals may be missing.", "{} abonnés · {} abonnements · {} mutuals\n⚠ {}\nIl peut manquer des mutuals.", "{} Follower · {} gefolgt · {} Mutuals\n⚠ {}\nEs können Mutuals fehlen."),
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\n⚠ {}\nPuede haber mutuals que no salgan.": ("{} followers · {} following · {} mutuals\n⚠ {}\n⚠ {}\nSome mutuals may be missing.", "{} abonnés · {} abonnements · {} mutuals\n⚠ {}\n⚠ {}\nIl peut manquer des mutuals.", "{} Follower · {} gefolgt · {} Mutuals\n⚠ {}\n⚠ {}\nEs können Mutuals fehlen."),
+    "{} incompletos: {n} de {n}": ("{} incomplete: {} of {}", "{} incomplets : {} sur {}", "{} unvollständig: {} von {}"),
+    "{} incompletos: la lista dejó de cargar": ("{} incomplete: the list stopped loading", "{} incomplets : la liste a cessé de charger", "{} unvollständig: Die Liste lud nicht weiter"),
 }
 
 
@@ -281,6 +287,12 @@ TEXTOS_RU = {
     "Mutuals de @{}": "Взаимные @{}", "Mutual de @{}": "Взаимный @{}", "Añadido al tablón": "Добавлено на доску",
     "Nota con {n} usuarios añadida a «{}»": "Заметка с {} пользователями добавлена на «{}»",
     "{n} personas añadidas a «{}»": "{} человек добавлено на «{}»",
+    "Hay listas de varias cuentas y no se mezclan. ¿De cuál es este perfil?": "Здесь списки нескольких аккаунтов, они не смешиваются. Чей это профиль?",
+    "{}  ·  {n} seguidores · {n} seguidos": "{}  ·  подписчиков: {} · подписок: {}",
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\nPuede haber mutuals que no salgan.": "Подписчиков: {} · подписок: {} · взаимных: {}\n⚠ {}\nНекоторых взаимных может не хватать.",
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\n⚠ {}\nPuede haber mutuals que no salgan.": "Подписчиков: {} · подписок: {} · взаимных: {}\n⚠ {}\n⚠ {}\nНекоторых взаимных может не хватать.",
+    "{} incompletos: {n} de {n}": "{} не полностью: {} из {}",
+    "{} incompletos: la lista dejó de cargar": "{} не полностью: список перестал загружаться",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -394,4 +406,10 @@ TEXTOS_AR = {
     "Añadido al tablón": "أُضيف إلى اللوحة",
     "Nota con {n} usuarios añadida a «{}»": "أُضيفت ملاحظة فيها {} مستخدمين إلى «{}»",
     "{n} personas añadidas a «{}»": "أُضيف {} أشخاص إلى «{}»",
+    "Hay listas de varias cuentas y no se mezclan. ¿De cuál es este perfil?": "توجد قوائم لعدة حسابات ولا يتم خلطها. لأيها هذا الملف الشخصي؟",
+    "{}  ·  {n} seguidores · {n} seguidos": "{}  ·  {} متابِعون · {} يتابعهم",
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\nPuede haber mutuals que no salgan.": "{} متابِعون · {} يتابعهم · {} متبادلون\n⚠ {}\nقد ينقص بعض المتبادلين.",
+    "{n} seguidores · {n} seguidos · {n} mutuals\n⚠ {}\n⚠ {}\nPuede haber mutuals que no salgan.": "{} متابِعون · {} يتابعهم · {} متبادلون\n⚠ {}\n⚠ {}\nقد ينقص بعض المتبادلين.",
+    "{} incompletos: {n} de {n}": "{} غير مكتمل: {} من {}",
+    "{} incompletos: la lista dejó de cargar": "{} غير مكتمل: توقفت القائمة عن التحميل",
 }

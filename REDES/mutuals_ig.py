@@ -5,7 +5,8 @@ Lo que hace, con una pausa de PAUSA segundos (o más) entre cada cosa:
 1. Mira que lo que se ve sea un perfil (instagram.com/<usuario>/). Si no, lo dice y ya.
 2. Pulsa en "seguidores" con el ratón (moviéndolo hasta allí antes), espera a que salga la
    lista y la va bajando con la rueda: a golpes irregulares, unos rápidos y otros lentos,
-   y alguna vez un poco hacia arriba. Va leyendo los nombres hasta que no salen más.
+   y alguna vez un poco hacia arriba. Va leyendo los nombres hasta que no salen más, y los
+   compara con los que dice el perfil: si faltan o la lista dejó de cargar, lo cuenta.
 3. La cierra (Escape) y hace lo mismo con "seguidos".
 4. Guarda las dos listas como .har (en el formato que lee MUTUALS) y lo cuenta.
 
@@ -23,7 +24,7 @@ import re
 import threading
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 # Pausas, en segundos. PAUSA es lo mínimo entre una cosa y otra; a veces se descansa más
 PAUSA = (5.0, 8.5)
@@ -38,6 +39,9 @@ PROB_SUBIR = 0.08           # a veces, un poco hacia arriba, como quien se pasa
 SIN_NUEVOS = 4              # golpes seguidos sin nombres nuevos (y abajo del todo): se acabó
 SIN_NUEVOS_NUNCA = 12       # ...y estos, aunque no parezca el final (algo sigue cargando)
 MAXIMO_GOLPES = 1500        # por si acaso: nunca más que esto por lista
+# Los que pueden faltar sin que la lista esté incompleta (una parte de los que dice el perfil):
+# también cuenta cuentas desactivadas, que en la lista no salen
+MARGEN = 0.02
 
 # Lo que no es un perfil, aunque tenga la misma forma (instagram.com/<algo>/)
 NO_PERFILES = {"explore", "reels", "reel", "direct", "accounts", "p", "stories", "tv",
@@ -76,7 +80,7 @@ def usuario_del_perfil(url, dominio="instagram.com"):
 
 
 def har(usuario, lista, nombres):
-    """Un .har (lo justo para MUTUALS: ver Funciones.extraer_listas) con esa lista."""
+    """Un .har (lo justo para MUTUALS: ver Funciones.extraer_cuentas) con esa lista."""
     url = f"https://www.instagram.com/api/v1/friendships/{usuario}/{lista}/"
     cuerpo = json.dumps({"users": [{"username": n} for n in sorted(nombres)]})
     return {"log": {"version": "1.2", "creator": {"name": "IBERUS", "version": "1"},
@@ -88,8 +92,9 @@ def har(usuario, lista, nombres):
 
 def har_x(usuario, lista, nombres):
     """Un .har con esa lista como las de la web de X (lista: "Followers" o "Following"), que
-    es como las lee MUTUALS (ver Funciones.extraer_de_todas)."""
-    url = f"https://x.com/i/api/graphql/iberus/{lista}"
+    es como las lee MUTUALS (ver Funciones.extraer_cuentas)."""
+    url = f"https://x.com/i/api/graphql/iberus/{lista}?" + urlencode(
+        {"variables": json.dumps({"userId": usuario})})
     entradas = [{"entryId": f"user-{i}", "content": {"itemContent": {"user_results": {
         "result": {"legacy": {"screen_name": n}}}}}} for i, n in enumerate(sorted(nombres))]
     cuerpo = json.dumps({"data": {"entries": entradas}})
@@ -201,6 +206,51 @@ _JS_LISTA = r"""(() => {
           abajo: caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 4,
           posicion: [Math.round(caja.scrollTop), caja.clientHeight, caja.scrollHeight]};
 })()"""
+
+
+# Cuántos dice el perfil que tiene: lo que pone en su enlace, y los números enteros de los
+# title (si son muchos, lo escrito va abreviado: "12,3 mil")
+_JS_CUANTOS = r"""(() => {
+  const usuario = %s.toLowerCase(), listas = %s, palabra = %s;
+  const anclas = [...document.querySelectorAll('a[href]')].filter(a => a.getClientRects().length);
+  const ruta = a => { try { return new URL(a.getAttribute('href'), location.href).pathname.toLowerCase().replace(/\/$/, ''); }
+                      catch (e) { return ""; } };
+  const suyas = anclas.filter(a => listas.some(l => ruta(a) === '/' + usuario + '/' + l) && /\d/.test(a.textContent));
+  const a = suyas[0] || anclas.find(x => new RegExp(palabra, 'i').test(x.textContent) && /\d/.test(x.textContent)
+                                         && x.textContent.length < 40);
+  if (!a) return null;
+  return [a.textContent.trim().slice(0, 60),
+          [a, ...a.querySelectorAll('[title]')].map(e => e.getAttribute('title') || '').filter(t => /^[\d.,\s]+$/.test(t))];
+})()"""
+_ABREVIADO = {"k": 1_000, "mil": 1_000, "m": 1_000_000, "mill": 1_000_000, "b": 1_000_000_000,
+              "tsd": 1_000, "mio": 1_000_000, "тыс": 1_000, "млн": 1_000_000, "ألف": 1_000, "مليون": 1_000_000}
+
+
+def numero(texto):
+    """El número de "1.234 seguidores", "12,3 mil" o "1.2M" -> (número, si es exacto), o None."""
+    m = re.search(r"(\d[\d.,\s\u00a0\u202f]*)(mill|mil|tsd|mio|тыс|млн|ألف|مليون|[kmb])?(?![^\W\d_])", texto or "", re.IGNORECASE)
+    if not m:
+        return None
+    cifras, abreviado = re.sub(r"\s", "", m[1]).rstrip(".,"), (m[2] or "").lower()
+    if abreviado:
+        if re.fullmatch(r"\d{1,3}([.,]\d{3})+", cifras):  # "1.234 mil": son miles, no decimales
+            return int(re.sub(r"\D", "", cifras)) * _ABREVIADO[abreviado], False
+        try:
+            return round(float(cifras.replace(",", ".")) * _ABREVIADO[abreviado]), False
+        except ValueError:
+            return None
+    if not re.fullmatch(r"\d+|\d{1,3}([.,]\d{2,3})*[.,]\d{3}", cifras):
+        return None
+    return int(re.sub(r"\D", "", cifras)), True
+
+
+def faltan(sacados, total):
+    """Si son menos de los que dice el perfil, más allá de lo normal. total: el de numero()."""
+    if total is None:
+        return False
+    cuantos, exacto = total
+    margen = max(1, cuantos * MARGEN) if exacto else cuantos * 0.06  # abreviado: está redondeado
+    return cuantos - sacados > margen
 
 
 class Cancelado(Exception):
@@ -357,7 +407,8 @@ class SacarMutuals:
     def hacer(self):
         """Todo, de principio a fin (en un hilo aparte). Cuenta con avisar:
         {"estado": "sin_perfil"}, {"estado": "lista", "lista": ..., "nombres": n},
-        {"estado": "listo", "usuario": u, "rutas": [...]}, {"estado": "parado"} o
+        {"estado": "listo", "usuario": u, "rutas": [...], "incompletas": [[lista, sacados,
+        los que dice el perfil o None], ...]}, {"estado": "parado"} o
         {"estado": "fallo", "motivo": ...}."""
         try:
             usuario = usuario_del_perfil(self.mano.url(), self.dominio)
@@ -367,6 +418,8 @@ class SacarMutuals:
             self.avisar({"estado": "empieza", "usuario": usuario})
             x = self.dominio == "x.com"
             listas = {}
+            self.cortadas = set()  # las que dejaron de cargar sin llegar al final
+            self.totales = self._cuantos(usuario, x)
             if x:  # en X: la pestaña «Seguidores» y luego «Siguiendo»
                 self._pausa()
                 listas["followers"] = self._sacar_x(usuario, "followers", set())
@@ -392,13 +445,51 @@ class SacarMutuals:
             self.avisar({"estado": "listo", "usuario": usuario, "rutas": rutas,
                          "red": "x" if x else "ig",
                          "seguidores": len(listas["followers"]),
-                         "seguidos": len(listas["following"])})
+                         "seguidos": len(listas["following"]),
+                         "incompletas": self._incompletas(listas)})
         except Cancelado:
             self.avisar({"estado": "parado"})
         except SinLista as error:
             self.avisar({"estado": "fallo", "motivo": str(error)})
         except Exception as error:  # que se sepa, y que no se quede a medias
             self.avisar({"estado": "fallo", "motivo": f"{type(error).__name__}: {error}"})
+
+    def _cuantos(self, usuario, x):
+        """Los seguidores y seguidos que dice el perfil: {lista: (número, si es exacto) o None}."""
+        totales = {}
+        for lista, palabra in (("followers", "seguidores|followers"),
+                               ("following", "seguidos|siguiendo|following")):
+            enlaces = ["verified_followers", "followers"] if x and lista == "followers" else [lista]
+            try:
+                leido = self.mano.leer(_JS_CUANTOS % (json.dumps(usuario), json.dumps(enlaces), json.dumps(palabra)))
+                texto, titulos = leido
+                exactos = [n for n in map(numero, titulos) if n and n[1]]
+                totales[lista] = exactos[0] if exactos else numero(texto)
+            except Exception:  # sin saberlo se sigue igual: no se puede comparar, y ya
+                totales[lista] = None
+        return totales
+
+    def _acabada(self, lista, sacados, sin_nuevos, abajo):
+        """Si ya se puede dejar de bajar. Abajo del todo y con los que tiene que haber, pronto; si
+        no, se insiste más, y si ni así, se apunta que se ha cortado."""
+        if abajo and sin_nuevos >= SIN_NUEVOS and not faltan(sacados, self.totales[lista]):
+            return True
+        if sin_nuevos < SIN_NUEVOS_NUNCA:
+            return False
+        if not abajo:
+            self.cortadas.add(lista)
+        return True
+
+    def _incompletas(self, listas):
+        """[[lista, sacados, los que dice el perfil o None], ...] de las que no están enteras."""
+        malas = []
+        for lista, nombres in listas.items():
+            total = self.totales[lista]
+            completa = total is not None and total[1] and len(nombres) >= total[0]
+            if faltan(len(nombres), total) or lista in self.cortadas and not completa:
+                # El total, solo si dice algo: que sea mayor que los que se han sacado
+                malas.append([lista, len(nombres), total[0] if total and total[0] > len(nombres) else None])
+        return malas
 
     def _apuntar_enlaces(self, usuario, lista):
         """En el registro, lo que se ve en la página: para saber por qué no se encuentra."""
@@ -469,7 +560,7 @@ class SacarMutuals:
             sin_nuevos = sin_nuevos + 1 if len(nombres) == antes else 0
             self.avisar({"estado": "lista", "lista": lista, "nombres": len(nombres | ya),
                          "abajo": bool(estado.get("abajo")), "posicion": estado.get("posicion")})
-            if sin_nuevos >= SIN_NUEVOS and estado.get("abajo") or sin_nuevos >= SIN_NUEVOS_NUNCA:
+            if self._acabada(lista, len(nombres), sin_nuevos, bool(estado.get("abajo"))):
                 break
             cx, cy, cw, ch = estado["caja"]
             x = cx + cw * random.uniform(0.25, 0.75)
@@ -481,6 +572,8 @@ class SacarMutuals:
                 self._esperar((0.4, 0.9))
             self.mano.rueda(x, y, random.randint(*MUESCAS), ritmo=ritmo)
             self._pausa()
+        else:
+            self.cortadas.add(lista)
         return nombres
 
     def _sacar(self, usuario, lista):
@@ -502,7 +595,7 @@ class SacarMutuals:
             sin_nuevos = sin_nuevos + 1 if len(nombres) == antes else 0
             self.avisar({"estado": "lista", "lista": lista, "nombres": len(nombres),
                          "abajo": bool(estado.get("abajo")), "posicion": estado.get("posicion")})
-            if sin_nuevos >= SIN_NUEVOS and estado.get("abajo") or sin_nuevos >= SIN_NUEVOS_NUNCA:
+            if self._acabada(lista, len(nombres), sin_nuevos, bool(estado.get("abajo"))):
                 break
             cx, cy, cw, ch = estado["caja"]
             x = cx + cw * random.uniform(0.25, 0.75)
@@ -514,5 +607,7 @@ class SacarMutuals:
                 self._esperar((0.4, 0.9))
             self.mano.rueda(x, y, random.randint(*MUESCAS), ritmo=ritmo)
             self._pausa()
+        else:
+            self.cortadas.add(lista)
         self.mano.tecla("Escape")  # cerrar la lista
         return nombres

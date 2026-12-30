@@ -53,6 +53,9 @@ CLI sin interfaz:
 python Funciones.py seguidores.har seguidos.har
 ```
 
+Si los `.har` tienen listas de varias cuentas no se mezclan: la ventana te deja elegir de cuál es el
+perfil, y en la terminal se dice con `--cuenta usuario`.
+
 El resultado se guarda en el escritorio como `.txt`.
 
 ## Privacidad

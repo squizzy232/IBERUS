@@ -1,10 +1,11 @@
 import base64
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 # Colores para la terminal
 VERDE = "\033[92m"
@@ -66,29 +67,12 @@ def cuerpo_json(entrada):
         return None
 
 
-def extraer_listas(rutas):
-    """Recorre los HAR y separa los usuarios en seguidores y seguidos."""
-    seguidores = set()
-    seguidos = set()
-    for ruta in rutas:
-        for entrada in leer_entradas(ruta):
-            url = entrada.get("request", {}).get("url", "")
-            if "/friendships/" not in url:
-                continue
-            if "/followers" in url:
-                destino = seguidores
-            elif "/following" in url:
-                destino = seguidos
-            else:
-                continue
-            datos = cuerpo_json(entrada)
-            if not isinstance(datos, dict):
-                continue
-            for usuario in datos.get("users", []):
-                nombre = usuario.get("username")
-                if nombre:
-                    destino.add(nombre)
-    return seguidores, seguidos
+class VariasCuentas(ValueError):
+    """Los HAR tienen listas de más de una cuenta: hay que decir de cuál (no se mezclan)."""
+
+    def __init__(self, cuentas):
+        super().__init__("Hay listas de varias cuentas")
+        self.cuentas = cuentas  # como las da juntar()
 
 
 # En X, qué lista es cada petición (el final de su dirección). Los verificados salen en su
@@ -118,32 +102,136 @@ def _usuarios_x(datos):
             yield from _usuarios_x(dato)
 
 
-def extraer_de_todas(ruta):
-    """Las listas de un HAR, de la red que sean: {red: (seguidores, seguidos)}."""
-    listas = {"ig": extraer_listas([ruta]), "x": (set(), set())}
+_LISTA_IG = re.compile(r"/friendships/([^/]+)/(followers|following)(?:/|$)")
+
+
+def _usuario_de(entrada, red):
+    """El usuario del perfil desde el que se hizo la petición (la página en la que se estaba:
+    su Referer), en minúsculas, o None. La petición solo lleva el número de la cuenta."""
+    for cabecera in entrada.get("request", {}).get("headers") or ():
+        if str(cabecera.get("name", "")).lower() == "referer":
+            partes = urlsplit(str(cabecera.get("value", "")))
+            trozos = [t for t in partes.path.split("/") if t]
+            dominios = ("instagram.com",) if red == "ig" else ("x.com", "twitter.com")
+            if (partes.netloc.endswith(dominios) and len(trozos) == 2
+                    and trozos[1] in ("followers", "following", "verified_followers")):
+                return trozos[0].lower()
+    return None
+
+
+def _cuenta_x(consulta):
+    """El número de la cuenta en una petición de X (va en variables), o "" si no lo lleva."""
+    try:
+        variables = json.loads(parse_qs(consulta).get("variables", ["{}"])[0])
+    except ValueError:
+        return ""
+    return str(variables.get("userId") or "") if isinstance(variables, dict) else ""
+
+
+def extraer_cuentas(ruta):
+    """Las listas de un HAR, sin mezclar cuentas: {red: {cuenta: {"nombres": posibles usuarios,
+    "seguidores": set, "seguidos": set}}}. La cuenta es la de la petición: su número (o su
+    usuario, en los HAR que hace REDES), o "" si no se sabe."""
+    redes = {"ig": {}, "x": {}}
     for entrada in leer_entradas(ruta):
         partes = urlsplit(entrada.get("request", {}).get("url", ""))
         operacion = partes.path.rsplit("/", 1)[-1]
-        if "/graphql/" in partes.path and operacion in LISTAS_X and (
+        ig = _LISTA_IG.search(partes.path)
+        if ig:
+            red, cuenta, cual = "ig", ig[1], 0 if ig[2] == "followers" else 1
+            datos = cuerpo_json(entrada)
+            nombres = [u.get("username") for u in datos.get("users", [])] if isinstance(datos, dict) else []
+        elif "/graphql/" in partes.path and operacion in LISTAS_X and (
                 partes.netloc.endswith(("x.com", "twitter.com"))):
-            listas["x"][LISTAS_X[operacion]].update(_usuarios_x(cuerpo_json(entrada)))
-    return listas
+            red, cuenta, cual = "x", _cuenta_x(partes.query), LISTAS_X[operacion]
+            nombres = _usuarios_x(cuerpo_json(entrada))
+        else:
+            continue
+        nombres = {n for n in nombres if n}
+        if not nombres:
+            continue  # una página vacía o rota no dice nada
+        suya = redes[red].setdefault(cuenta, {"nombres": set(), "seguidores": set(), "seguidos": set()})
+        suya["seguidos" if cual else "seguidores"].update(nombres)
+        usuario = _usuario_de(entrada, red) or (cuenta.lower() if cuenta and not cuenta.isdigit() else None)
+        if usuario:
+            suya["nombres"].add(usuario)
+    return redes
+
+
+def juntar(partes):
+    """Une las cuentas de varios HAR (de una red): {cuenta: {"nombre", "seguidores", "seguidos"}}.
+    Dos números distintos nunca se juntan. Una cuenta que solo se conoce por su usuario va con
+    el número que tenga ese mismo usuario, si es uno solo."""
+    todas = {}
+    for cuentas in partes:
+        for cuenta, suya in cuentas.items():
+            una = todas.setdefault(cuenta, {"nombres": set(), "seguidores": set(), "seguidos": set()})
+            for que in una:
+                una[que] |= suya[que]
+    # Un usuario que sale en dos números no sirve para saber de quién es ninguno
+    de_quien = {}
+    for cuenta, una in todas.items():
+        if cuenta.isdigit():
+            for nombre in una["nombres"]:
+                de_quien.setdefault(nombre, set()).add(cuenta)
+    for cuenta in [c for c in todas if c and not c.isdigit()]:
+        numeros = de_quien.get(cuenta.lower(), ())
+        if len(numeros) == 1:
+            suya, otra = todas[next(iter(numeros))], todas.pop(cuenta)
+            suya["seguidores"] |= otra["seguidores"]
+            suya["seguidos"] |= otra["seguidos"]
+    juntas = {}
+    for cuenta, una in todas.items():
+        claros = [n for n in una["nombres"] if len(de_quien.get(n, ())) < 2]
+        juntas[cuenta] = {"nombre": claros[0] if len(claros) == 1 else None,
+                          "seguidores": una["seguidores"], "seguidos": una["seguidos"]}
+    return juntas
+
+
+def rotulo(cuenta, datos):
+    """Cómo se llama una cuenta para quien la ve: su @usuario o, si no se sabe, su número."""
+    return f"@{datos['nombre']}" if datos["nombre"] else cuenta or "?"
+
+
+def extraer_listas(rutas, cuenta=None):
+    """Seguidores y seguidos de Instagram de esos HAR. Si son de varias cuentas, hay que decir
+    cuál (su usuario o su número); si no, VariasCuentas."""
+    cuentas = juntar(extraer_cuentas(ruta)["ig"] for ruta in rutas)
+    if cuenta is not None:
+        cuenta = cuenta.lstrip("@").lower()
+        cuentas = {c: d for c, d in cuentas.items() if cuenta in (c.lower(), d["nombre"])}
+    if len(cuentas) > 1:
+        raise VariasCuentas(cuentas)
+    for datos in cuentas.values():
+        return datos["seguidores"], datos["seguidos"]
+    return set(), set()
 
 
 def main():
-    # Uso: python "mutuals,mio.py" seguidores.har seguidos.har
+    # Uso: python Funciones.py seguidores.har seguidos.har
     if len(sys.argv) < 2:
-        print('Uso: python "mutuals,mio.py" archivo1.har [archivo2.har]')
+        print("Uso: python Funciones.py archivo1.har [archivo2.har] [--cuenta usuario]")
         return
 
-    rutas = [Path(r) for r in sys.argv[1:]]
+    argumentos, cuenta = sys.argv[1:], None
+    if "--cuenta" in argumentos:
+        n = argumentos.index("--cuenta")
+        cuenta = argumentos[n + 1] if n + 1 < len(argumentos) else None
+        del argumentos[n:n + 2]
+    rutas = [Path(r) for r in argumentos]
     for ruta in rutas:
         if not ruta.is_file():
             print(f"No encuentro el archivo: {ruta}")
             return
 
     try:
-        seguidores, seguidos = extraer_listas(rutas)
+        seguidores, seguidos = extraer_listas(rutas, cuenta)
+    except VariasCuentas as error:
+        print(f"{ROJO}Hay listas de varias cuentas{RESET} y no se pueden mezclar. Di cuál con --cuenta:")
+        for c, datos in error.cuentas.items():
+            print(f"  {rotulo(c, datos)}  ({len(datos['seguidores'])} seguidores, "
+                  f"{len(datos['seguidos'])} seguidos)")
+        return
     except (json.JSONDecodeError, KeyError, UnicodeDecodeError):
         print(f"{ROJO}No es un HAR válido.{RESET} Vuelve a guardarlo desde "
               "las DevTools (Red → Guardar todo como HAR).")

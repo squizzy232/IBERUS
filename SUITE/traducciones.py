@@ -215,6 +215,7 @@ TEXTOS = {
         "d'outil.",
         "Seitenleiste mit den offiziellen Websites von Instagram, Twitter, YouTube und LinkedIn, "
         "jede in ihrem Tab und mit eigener Sitzung, die beim Wechsel des Werkzeugs geöffnet bleiben."),
+    "Mutuals de @{} incompletos": ("Mutuals of @{} incomplete", "Mutuals de @{} incomplets", "Mutuals von @{} unvollständig"),
 }
 
 
@@ -269,6 +270,7 @@ TEXTOS_RU = {
     "Panel lateral con las webs oficiales de Claude, ChatGPT y Gemini, cada una con su propia cuenta y sus conversaciones, que se mantienen abiertas al cambiar de herramienta.": "Боковая панель с официальными сайтами Claude, ChatGPT и Gemini, у каждого свой аккаунт и свои диалоги, которые остаются открытыми при смене инструмента.",
     "Navegador web en el panel lateral para consultar cualquier página sin salir de la suite, que sigue abierto mientras se trabaja con el resto de herramientas.": "Веб-браузер в боковой панели, чтобы открыть любую страницу, не выходя из пакета; он остаётся открытым, пока вы работаете с другими инструментами.",
     "Panel lateral con las webs oficiales de Instagram, Twitter, YouTube y LinkedIn, cada una en su pestaña y con su propia sesión, que se mantienen abiertas al cambiar de herramienta.": "Боковая панель с официальными сайтами Instagram, Twitter, YouTube и LinkedIn, каждый на своей вкладке и со своим входом; они остаются открытыми при смене инструмента.",
+    "Mutuals de @{} incompletos": "Взаимные @{}: список неполный",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -356,4 +358,5 @@ TEXTOS_AR = {
     "Panel lateral con las webs oficiales de Claude, ChatGPT y Gemini, cada una con su propia cuenta y sus conversaciones, que se mantienen abiertas al cambiar de herramienta.": "لوحة جانبية فيها المواقع الرسمية لـ Claude وChatGPT وGemini، لكل منها حسابه ومحادثاته، وتبقى مفتوحة عند تغيير الأداة.",
     "Navegador web en el panel lateral para consultar cualquier página sin salir de la suite, que sigue abierto mientras se trabaja con el resto de herramientas.": "متصفح ويب في اللوحة الجانبية لزيارة أي صفحة دون الخروج من البرنامج، ويبقى مفتوحًا أثناء العمل بباقي الأدوات.",
     "Panel lateral con las webs oficiales de Instagram, Twitter, YouTube y LinkedIn, cada una en su pestaña y con su propia sesión, que se mantienen abiertas al cambiar de herramienta.": "لوحة جانبية فيها المواقع الرسمية لـ Instagram وTwitter وYouTube وLinkedIn، لكل منها تبويبه وجلسته الخاصة، وتبقى مفتوحة عند تغيير الأداة.",
+    "Mutuals de @{} incompletos": "المتابعات المتبادلة لـ @{} غير مكتملة",
 }
