@@ -130,6 +130,8 @@ def _cuenta_x(consulta):
 
 # Cómo está cada lista (lo decide REDES: ver valorar en REDES/mutuals_ig.py)
 ESTADOS = ("completa", "incompleta", "sin_comprobar")
+MARGEN = 0.02           # los que pueden faltar sin estar incompleta, como en REDES (cuentas desactivadas)
+MARGEN_REDONDEO = 0.06  # ...y si el total está redondeado ("12,3 mil")
 
 
 def sin_comprobar(sacados, total=None, exacto=False):
@@ -226,8 +228,29 @@ def _sumar(una, otra):
 
 
 def _valorar(partes, sacados):
-    """El estado de una lista: el de su .har. De varios, no se sabe."""
-    return partes[0] if len(partes) == 1 and partes[0] else sin_comprobar(sacados)
+    """El estado de una lista. De un solo .har, el suyo. De varios, el que diga el total para todos
+    juntos: que uno esté completo no basta, porque los demás pueden ser de otro día y traer a
+    gente que ya no está. sacados: los nombres distintos que hay entre todos."""
+    if len(partes) == 1:
+        return partes[0] or sin_comprobar(sacados)
+    sabidas = [p for p in partes if p]
+    cortadas = bool(partes) and all(p and p["estado"] == "incompleta" for p in partes)
+    totales = {p["total"] for p in sabidas if p["exacto"]}
+    if not totales:
+        redondos = [p["total"] for p in sabidas if p["total"] is not None]
+        total = max(redondos, default=None)
+        falta = total is not None and total - sacados > total * MARGEN_REDONDEO
+        return {**sin_comprobar(sacados, total), "estado": "incompleta" if falta or cortadas else "sin_comprobar"}
+    total = max(totales)
+    margen = max(1, total * MARGEN)
+    if total - sacados > margen or cortadas and sacados < total:
+        estado = "incompleta"
+    elif len(totales) == 1 and (sacados == total or sacados < total and any(
+            p["estado"] == "completa" for p in sabidas)):
+        estado = "completa"
+    else:  # faltan unos pocos, el perfil ha cambiado de uno a otro, o hay más nombres de los que tiene
+        estado = "sin_comprobar"
+    return {"estado": estado, "sacados": sacados, "total": total, "exacto": True}
 
 
 def texto_estado(lista, estado):

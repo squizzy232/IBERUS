@@ -1159,6 +1159,12 @@ class DialogoPerfil(tk.Toplevel):
             return set(), set()
         return cuentas[cuenta]["seguidores"], cuentas[cuenta]["seguidos"]
 
+    def estados(self, red):
+        """{lista: su estado} de los .har cargados de esa red, o None si no están las dos listas."""
+        cuentas = self.cuentas(red)
+        cuenta = self._cual(red, cuentas)
+        return cuentas[cuenta]["estados"] if cuenta is not None and all(self.listas(red)) else None
+
     def cuentas(self, red):
         """Las cuentas que hay en los .har cargados de esa red (ver Funciones.juntar)."""
         return logica.juntar(self.archivos[red].values())
@@ -1252,19 +1258,27 @@ class DialogoPerfil(tk.Toplevel):
                 text="No encuentro listas en estos archivos. ¿Bajaste hasta el final?",
                 fg=AVISO)
 
-        _poner_estados(self.fila_estados, cuentas[cual]["estados"] if seguidores and seguidos else None)
+        _poner_estados(self.fila_estados, self.estados(self.red))
 
-        # En cada pestaña, cómo va: con todo (✔), a medias (!) o sin nada
+        # En cada pestaña, cómo va: sin una de las listas (!), o con las dos y la peor de ellas:
+        # incompleta (⚠), sin comprobar (?) o completas (✔)
         completas, a_medias = set(), set()
         for red, texto in REDES.items():
             if self.archivos[red]:
                 (completas if all(self.listas(red)) else a_medias).add(red)
-            marca = "  !" if red in a_medias else "  ✔" if red in completas | set(self.guardadas) else ""
+            marca = "  !" if red in a_medias else (self._marca(self.estados(red)) if red in completas
+                                                      else "  ?" if red in self.guardadas else "")
             self.pestanas[red].configure(text=texto + marca)
         # Al crearlo hace falta al menos una red; editando, puede ser solo el nombre
         listo = (basedatos.limpiar(self.nombre.get()) and not a_medias
                  and (completas or self.perfil_id is not None))
         self.btn_crear.configure(state="normal" if listo else "disabled")
+
+    @staticmethod
+    def _marca(estados):
+        cuales = {e["estado"] for e in (estados or {}).values()}
+        return next((m for e, m in (("incompleta", "  ⚠"), ("sin_comprobar", "  ?"), ("completa", "  ✔"))
+                     if e in cuales), "")
 
     def a_perfil_existente(self):
         """Elegir uno de los perfiles que ya hay y guardar en él estas listas."""

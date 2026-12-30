@@ -58,7 +58,9 @@ perfil, y en la terminal se dice con `--cuenta usuario`.
 
 Cada lista está **completa** (comprobada con el número que dice el perfil), **incompleta** o **sin
 comprobar**. Eso solo lo sabe REDES, que lo guarda dentro de sus `.har`; los que guardas tú a mano
-son siempre «sin comprobar».
+son siempre «sin comprobar». Si juntas varios de la misma lista, solo cuenta como completa si entre
+todos cuadran con el total. Va por red: en la pestaña, ✔ completas, ⚠ alguna incompleta, ? alguna sin
+comprobar y ! si falta una de las dos.
 
 El resultado se guarda en el escritorio como `.txt`.
 
