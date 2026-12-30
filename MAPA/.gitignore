@@ -1,0 +1,15 @@
+# Perfil del navegador: cookies y caché de Google Maps (ahí queda lo que buscas)
+perfil/
+
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store

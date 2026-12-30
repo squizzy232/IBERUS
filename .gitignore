@@ -1,0 +1,21 @@
+# Lo que prepara instalar.sh
+.venv
+instalar.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Lo tuyo: sesiones, tablones, archivos y búsquedas. NUNCA lo subas
+perfil/
+*.db
+*.db-*
+*.har
+DATOS/archivos/
+BAUL/guardados/
+
+# Editor / sistema
+.claude/
+.vscode/
+.idea/
+.DS_Store

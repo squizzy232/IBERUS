@@ -1,0 +1,9 @@
+Tor Expert Bundle 16.0.4 (Tor 0.4.9.18) para Linux x86_64, del Tor Project:
+https://dist.torproject.org/torbrowser/16.0.4/tor-expert-bundle-linux-x86_64-16.0.4.tar.gz
+
+Firma comprobada con la clave de los Tor Browser Developers
+(EF6E 286D DA85 EA2A 4BA7  DE68 4E2C 6E87 9329 8290).
+
+Lo usa el Navegador en modo Tor (ver ../tor.py) sin instalar nada en el sistema.
+Para actualizarlo: descargar el nuevo, comprobar su firma y cambiar estas carpetas.
+Las licencias de cada pieza están en docs/.

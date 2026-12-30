@@ -1,0 +1,17 @@
+# Lo que metes en los tablones: puede tener datos personales de otras personas
+tablones.db
+bases.db*
+archivos/
+
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+
+# Tus ajustes y el registro de las actualizaciones (ver actualizar.py)
+ajustes.db*
+actualizaciones.log
+.actualizando

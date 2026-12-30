@@ -1,0 +1,20 @@
+# Lo que hay en el baúl (tus archivos y notas)
+guardados/
+baul.db
+baul.log
+
+# Enlaces a los archivos del tablón con su nombre original (se rehacen solos)
+arrastre/
+
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store

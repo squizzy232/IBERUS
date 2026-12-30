@@ -1,0 +1,141 @@
+"""Textos de REDES en otros idiomas: "español": ("inglés", "francés", "alemán").
+
+{} es un hueco (un nombre, una fecha...) y {n} un hueco que solo puede ser un número.
+Lo usa idioma.py. La web de cada red sale en el idioma que tengas puesto en tu cuenta.
+"""
+TEXTOS = {
+    "De momento, solo con Instagram y X": ("Instagram and X only, for now", "Pour l'instant, Instagram et X uniquement",
+                                           "Vorerst nur mit Instagram und X"),
+    "Abre la pestaña de Instagram o la de X, entra en un perfil y vuelve a pulsar.": (
+        "Open the Instagram or X tab, go to a profile and press again.",
+        "Ouvrez l'onglet Instagram ou X, allez sur un profil et appuyez à nouveau.",
+        "Öffne den Instagram- oder X-Tab, geh auf ein Profil und drück noch einmal."),
+    "{} aún está cargando": ("{} is still loading", "{} est encore en chargement", "{} lädt noch"),
+    "Abre el perfil del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": (
+        "Open the profile you want the mutuals of and press «Get mutuals» again.",
+        "Ouvrez le profil dont vous voulez les mutuals et appuyez à nouveau sur « Obtenir les mutuals ».",
+        "Öffne das Profil, dessen Mutuals du willst, und drück noch einmal „Mutuals holen“."),
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/{}.log": (
+        "Something went wrong. What happened is in REDES/perfil/{}.log",
+        "Quelque chose a échoué. Ce qui s'est passé est dans REDES/perfil/{}.log",
+        "Etwas ist schiefgelaufen. Was passiert ist, steht in REDES/perfil/{}.log"),
+    "Redes sociales": ("Social media", "Réseaux sociaux", "Soziale Netzwerke"),
+    "Escoge una red social": ("Choose a social network", "Choisissez un réseau social",
+                              "Wähle ein soziales Netzwerk"),
+    "CARGANDO": ("LOADING", "CHARGEMENT", "WIRD GELADEN"),
+    "Falta instalar el navegador de redes": ("The social media browser isn't installed",
+                                             "Le navigateur des réseaux n'est pas installé",
+                                             "Der Browser für die Netzwerke ist nicht installiert"),
+    "En la carpeta REDES: mira cómo en README.md": (
+        "In the REDES folder: see how in README.md",
+        "Dans le dossier REDES : voir README.md",
+        "Im Ordner REDES: siehe README.md"),
+    "{} se ha cerrado": ("{} has closed", "{} s'est fermé", "{} wurde geschlossen"),
+    "Lo que pasó está en REDES/perfil/{}.log": (
+        "What happened is in REDES/perfil/{}.log",
+        "Ce qui s'est passé est dans REDES/perfil/{}.log",
+        "Was passiert ist, steht in REDES/perfil/{}.log"),
+    "Reintentar": ("Try again", "Réessayer", "Erneut versuchen"),
+    # Obtener mutuals (ver mutuals_ig.py)
+    "De momento, solo con Instagram": ("Instagram only, for now", "Pour l'instant, Instagram uniquement",
+                                       "Vorerst nur mit Instagram"),
+    "Abre la pestaña de Instagram, entra en un perfil y vuelve a pulsar.": (
+        "Open the Instagram tab, go to a profile and press again.",
+        "Ouvrez l'onglet Instagram, allez sur un profil et appuyez à nouveau.",
+        "Öffne den Instagram-Tab, geh auf ein Profil und drück nochmal."),
+    "Instagram aún está cargando": ("Instagram is still loading", "Instagram est encore en chargement",
+                                    "Instagram lädt noch"),
+    "Espera a que salga y vuelve a pulsar.": ("Wait for it to appear and press again.",
+                                              "Attendez qu'il s'affiche et appuyez à nouveau.",
+                                              "Warte, bis es erscheint, und drück nochmal."),
+    "Entra en un perfil": ("Open a profile", "Ouvrez un profil", "Öffne ein Profil"),
+    "Abre el perfil de Instagram del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": (
+        "Open the Instagram profile you want the mutuals of and press «Get mutuals» again.",
+        "Ouvrez le profil Instagram dont vous voulez les mutuals et appuyez à nouveau sur « Obtenir les mutuals ».",
+        "Öffne das Instagram-Profil, dessen Mutuals du willst, und drück erneut auf „Mutuals ermitteln“."),
+    "Empezando…": ("Starting…", "Démarrage…", "Wird gestartet…"),
+    "Sacando seguidores de @{}: {n}": ("Getting @{}'s followers: {}", "Récupération des abonnés de @{} : {}",
+                                       "Follower von @{} werden geholt: {}"),
+    "Sacando seguidos de @{}: {n}": ("Getting who @{} follows: {}", "Récupération des abonnements de @{} : {}",
+                                     "Gefolgte von @{} werden geholt: {}"),
+    "Parar": ("Stop", "Arrêter", "Stoppen"),
+    "Entendido": ("Got it", "Compris", "Verstanden"),
+    "Listas guardadas": ("Lists saved", "Listes enregistrées", "Listen gespeichert"),
+    "{n} seguidores y {n} seguidos, en {}": ("{} followers and {} following, in {}",
+                                            "{} abonnés et {} abonnements, dans {}",
+                                            "{} Follower und {} Gefolgte, in {}"),
+    "No se han podido sacar los mutuals": ("Couldn't get the mutuals", "Impossible d'obtenir les mutuals",
+                                           "Mutuals konnten nicht ermittelt werden"),
+    "No se ve la lista de seguidores o seguidos: ¿es una cuenta privada que no sigues, o no has iniciado sesión?": (
+        "The followers or following list isn't visible: is it a private account you don't follow, or aren't you logged in?",
+        "La liste des abonnés ou abonnements n'est pas visible : compte privé que vous ne suivez pas, ou pas connecté ?",
+        "Die Follower- oder Gefolgt-Liste ist nicht sichtbar: privates Konto, dem du nicht folgst, oder nicht angemeldet?"),
+    "La lista no se ha abierto. Prueba otra vez dentro de un rato.": (
+        "The list didn't open. Try again in a while.", "La liste ne s'est pas ouverte. Réessayez dans un moment.",
+        "Die Liste hat sich nicht geöffnet. Versuch es später nochmal."),
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": (
+        "Something went wrong. What happened is in REDES/perfil/instagram.log",
+        "Un problème est survenu. Ce qui s'est passé est dans REDES/perfil/instagram.log",
+        "Etwas ist schiefgelaufen. Was passiert ist, steht in REDES/perfil/instagram.log"),
+}
+
+
+# Ruso: "español": "ruso" (lo que falte aquí sale en inglés)
+TEXTOS_RU = {
+    "De momento, solo con Instagram y X": "Пока только с Instagram и X",
+    "Abre la pestaña de Instagram o la de X, entra en un perfil y vuelve a pulsar.": "Откройте вкладку Instagram или X, зайдите в профиль и нажмите ещё раз.",
+    "{} aún está cargando": "{} ещё загружается",
+    "Abre el perfil del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": "Откройте профиль, чьих взаимных вы хотите получить, и снова нажмите «Получить взаимных».",
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/{}.log": "Что-то пошло не так. Подробности — в REDES/perfil/{}.log",
+    "Redes sociales": "Соцсети", "Escoge una red social": "Выберите соцсеть", "CARGANDO": "ЗАГРУЗКА",
+    "Falta instalar el navegador de redes": "Браузер для соцсетей не установлен",
+    "En la carpeta REDES: mira cómo en README.md": "В папке REDES: см. README.md",
+    "{} se ha cerrado": "{} закрылся", "Lo que pasó está en REDES/perfil/{}.log": "Что произошло — в REDES/perfil/{}.log",
+    "Reintentar": "Повторить", "De momento, solo con Instagram": "Пока только с Instagram",
+    "Abre la pestaña de Instagram, entra en un perfil y vuelve a pulsar.": "Откройте вкладку Instagram, зайдите в профиль и нажмите ещё раз.",
+    "Instagram aún está cargando": "Instagram ещё загружается",
+    "Espera a que salga y vuelve a pulsar.": "Подождите, пока он появится, и нажмите ещё раз.",
+    "Entra en un perfil": "Откройте профиль",
+    "Abre el perfil de Instagram del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": "Откройте профиль Instagram, чьих взаимных вы хотите получить, и снова нажмите «Получить взаимных».",
+    "Empezando…": "Начинаем…", "Sacando seguidores de @{}: {n}": "Подписчики @{}: {}",
+    "Sacando seguidos de @{}: {n}": "Подписки @{}: {}", "Parar": "Стоп", "Entendido": "Понятно",
+    "Listas guardadas": "Списки сохранены", "{n} seguidores y {n} seguidos, en {}": "Подписчиков: {}, подписок: {}, в {}",
+    "No se han podido sacar los mutuals": "Не удалось получить взаимных",
+    "No se ve la lista de seguidores o seguidos: ¿es una cuenta privada que no sigues, o no has iniciado sesión?": "Список подписчиков или подписок не виден: это закрытый аккаунт, на который вы не подписаны, или вы не вошли?",
+    "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "Список не открылся. Попробуйте ещё раз чуть позже.",
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "Что-то пошло не так. Подробности — в REDES/perfil/instagram.log",
+}
+
+# Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
+TEXTOS_AR = {
+    "De momento, solo con Instagram y X": "متاح حاليًا مع Instagram وX فقط",
+    "Abre la pestaña de Instagram o la de X, entra en un perfil y vuelve a pulsar.": "افتح تبويب Instagram أو X، وادخل إلى ملف شخصي ثم اضغط مجددًا.",
+    "{} aún está cargando": "ما زال {} قيد التحميل",
+    "Abre el perfil del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": "افتح الملف الشخصي الذي تريد استخراج متابعاته المتبادلة واضغط مجددًا «استخراج المتبادلين».",
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/{}.log": "حدث خطأ ما. تجد ما حدث في REDES/perfil/{}.log",
+    "Redes sociales": "شبكات التواصل",
+    "Escoge una red social": "اختر شبكة اجتماعية",
+    "CARGANDO": "جارٍ التحميل",
+    "Falta instalar el navegador de redes": "متصفح الشبكات غير مثبّت",
+    "En la carpeta REDES: mira cómo en README.md": "في المجلد REDES: انظر الطريقة في README.md",
+    "{} se ha cerrado": "أُغلق {}",
+    "Lo que pasó está en REDES/perfil/{}.log": "تجد ما حدث في REDES/perfil/{}.log",
+    "Reintentar": "إعادة المحاولة",
+    "De momento, solo con Instagram": "متاح حاليًا مع Instagram فقط",
+    "Abre la pestaña de Instagram, entra en un perfil y vuelve a pulsar.": "افتح تبويب Instagram، وادخل إلى ملف شخصي ثم اضغط مجددًا.",
+    "Instagram aún está cargando": "ما زال Instagram قيد التحميل",
+    "Espera a que salga y vuelve a pulsar.": "انتظر حتى يظهر ثم اضغط مجددًا.",
+    "Entra en un perfil": "ادخل إلى ملف شخصي",
+    "Abre el perfil de Instagram del que quieras sacar los mutuals y vuelve a pulsar «Obtener mutuals».": "افتح ملف Instagram الشخصي الذي تريد استخراج متابعاته المتبادلة واضغط مجددًا «استخراج المتبادلين».",
+    "Empezando…": "جارٍ البدء…",
+    "Sacando seguidores de @{}: {n}": "استخراج متابِعي @{}: {}",
+    "Sacando seguidos de @{}: {n}": "استخراج من يتابعهم @{}: {}",
+    "Parar": "إيقاف",
+    "Entendido": "حسنًا",
+    "Listas guardadas": "حُفظت القوائم",
+    "{n} seguidores y {n} seguidos, en {}": "{} متابِعون و{} يتابعهم، في {}",
+    "No se han podido sacar los mutuals": "تعذّر استخراج المتابعات المتبادلة",
+    "No se ve la lista de seguidores o seguidos: ¿es una cuenta privada que no sigues, o no has iniciado sesión?": "لا تظهر قائمة المتابِعين أو المتابَعين: هل الحساب خاص ولا تتابعه، أم أنك لم تسجّل الدخول؟",
+    "La lista no se ha abierto. Prueba otra vez dentro de un rato.": "لم تُفتح القائمة. حاول مجددًا بعد قليل.",
+    "Algo ha fallado. Lo que pasó está en REDES/perfil/instagram.log": "حدث خطأ ما. تجد ما حدث في REDES/perfil/instagram.log",
+}

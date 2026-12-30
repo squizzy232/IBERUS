@@ -1,0 +1,15 @@
+# Tus sesiones de Claude, ChatGPT y Gemini (cookies del navegador): quien las tenga entra en tus cuentas. NUNCA las subas.
+perfil/
+
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store

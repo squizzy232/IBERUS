@@ -1,0 +1,20 @@
+# Capturas HAR: llevan tus cookies de sesión de Instagram. NUNCA las subas.
+*.har
+
+# Resultados (contienen nombres de usuario de otras personas)
+mutuals_*.txt
+mutuals.txt
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv
+.venv.nuevo/
+.venv.viejo/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
