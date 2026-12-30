@@ -96,6 +96,11 @@ TEXTOS = {
     "[General] {}": ("[General] {}", "[Général] {}", "[Allgemein] {}"),
     "[Cámara] {}": ("[Camera] {}", "[Appareil photo] {}", "[Kamera] {}"),
     "[Otros] {}": ("[Other] {}", "[Autres] {}", "[Sonstige] {}"),
+    "EDICIÓN (XMP)": ("EDITING (XMP)", "MODIFICATION (XMP)", "BEARBEITUNG (XMP)"),
+    "{} (sin zona horaria)": ("{} (no time zone)", "{} (sans fuseau horaire)", "{} (ohne Zeitzone)"),
+    "pasos en el historial: {n}": ("steps in the history: {}", "étapes dans l'historique : {}", "Schritte im Verlauf: {}"),
+    "{}  ·  pasos en el historial: {n}": ("{}  ·  steps in the history: {}", "{}  ·  étapes dans l'historique : {}", "{}  ·  Schritte im Verlauf: {}"),
+    "Edición XMP:  {}": ("XMP editing:  {}", "Modif. XMP :  {}", "XMP-Bearb.:   {}"),
 }
 
 
@@ -125,6 +130,11 @@ TEXTOS_RU = {
     "Fecha foto:   {}": "Дата снимка:  {}", "Dispositivo:  {}": "Устройство:   {}", "Software:     {}": "ПО:           {}",
     "Ubicación:    {}": "Координаты:   {}", "(la foto no tiene metadatos)": "(в фото нет метаданных)",
     "[General] {}": "[Общее] {}", "[Cámara] {}": "[Камера] {}", "[Otros] {}": "[Другое] {}",
+    "EDICIÓN (XMP)": "РЕДАКТИРОВАНИЕ (XMP)",
+    "{} (sin zona horaria)": "{} (без часового пояса)",
+    "pasos en el historial: {n}": "шагов в истории: {}",
+    "{}  ·  pasos en el historial: {n}": "{}  ·  шагов в истории: {}",
+    "Edición XMP:  {}": "Правка XMP:   {}",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -190,4 +200,9 @@ TEXTOS_AR = {
     "[General] {}": "[عام] {}",
     "[Cámara] {}": "[الكاميرا] {}",
     "[Otros] {}": "[أخرى] {}",
+    "EDICIÓN (XMP)": "التحرير (XMP)",
+    "{} (sin zona horaria)": "{} (بلا منطقة زمنية)",
+    "pasos en el historial: {n}": "خطوات في السجل: {}",
+    "{}  ·  pasos en el historial: {n}": "{}  ·  خطوات في السجل: {}",
+    "Edición XMP:  {}": "التحرير XMP: {}",
 }

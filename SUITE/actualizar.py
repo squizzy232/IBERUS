@@ -41,7 +41,8 @@ PRUEBAS = {
     "DRIVE": f"{QT}; import webview.platforms.qt",
     "REDES": "import webview.platforms.qt, tkinterdnd2",
     "MUTUALS": "import tkinterdnd2",
-    **dict.fromkeys(("BAUL", "DATOS", "FOTOGRAMETRIA", "METADATOS", "SUITE"), SIN_WEB),
+    **dict.fromkeys(("BAUL", "DATOS", "FOTOGRAMETRIA", "SUITE"), SIN_WEB),
+    "METADATOS": f"{SIN_WEB}, pillow_heif",
 }
 TOR_VERSION = "https://aus1.torproject.org/torbrowser/update_3/release/download-linux-x86_64.json"
 TOR_PAQUETE = "https://dist.torproject.org/torbrowser/{0}/tor-expert-bundle-linux-x86_64-{0}.tar.gz"

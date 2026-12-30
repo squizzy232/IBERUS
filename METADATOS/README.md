@@ -1,7 +1,8 @@
 # METADATOS
 
 Lo que esconde una foto: fecha en que se hizo, móvil o cámara, ubicación GPS y
-todos los demás metadatos EXIF. Todo se lee del propio archivo, sin internet.
+todos los demás metadatos EXIF y XMP (lo que apuntan los programas de edición). Abre también los
+HEIC del iPhone. Todo se lee del propio archivo, sin internet.
 
 ## Instalación
 
@@ -16,6 +17,8 @@ python interfaz.py
 ## Uso
 
 - Suelta fotos en la ventana o pulsa **＋ Abrir foto** (se pueden abrir varias).
+- La fecha lleva su zona horaria (`UTC+02:00`) o, si la foto no la guarda, lo dice.
+- **EDICIÓN (XMP)** sale si la foto nombra programas de edición o su historial.
 - Arriba sale el resumen: fecha, dispositivo, ubicación GPS, tamaño y la
   **huella SHA-256** del archivo (sirve para demostrar que no se ha modificado).
 - **Ver en el mapa** abre la ubicación en OpenStreetMap. Es lo único que usa internet.

@@ -119,7 +119,8 @@ class VisorFoto(tk.Canvas):
     def _entera(self):
         self.zoom = 1.0
         self._pintar()
-TIPOS = [("Imágenes", "*.jpg *.jpeg *.png *.tif *.tiff *.webp *.heic *.bmp *.gif"),
+_EXTENSIONES = "*.jpg *.jpeg *.png *.tif *.tiff *.webp *.heic *.heif *.bmp *.gif"
+TIPOS = [("Imágenes", f"{_EXTENSIONES} {_EXTENSIONES.upper()}"),  # el iPhone las llama .HEIC
          ("Todos", "*")]
 
 
@@ -310,6 +311,8 @@ class App(VentanaBase):
         self._dato(resumen, "FECHA DE LA FOTO", r.get("fecha"))
         self._dato(resumen, "DISPOSITIVO", " · ".join(x for x in (r.get("dispositivo"),
                                                                   r.get("software")) if x))
+        if r.get("edicion"):
+            self._dato(resumen, "EDICIÓN (XMP)", r["edicion"], pequeño=True)
         if g:
             texto = metadatos.formato_gps(g)
             self._dato(resumen, "UBICACIÓN GPS", texto, botones=[
