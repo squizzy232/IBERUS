@@ -49,6 +49,7 @@ SANGRADO = 1.8  # cuánto se derrama el color de los dibujos: 0, nada; 1, poco; 
 NEON = (((2, 2), 0.7), ((9, 5), 0.75))
 CALIDAD = 4           # se dibujan tantas veces más grandes y se reducen: bordes suaves
 
+CAPTURA = "captura"  # no tiene carpeta: la hace la propia suite (ver captura.py)
 # carpeta -> (título, qué es y qué hace)
 HERRAMIENTAS = {
     "DATOS": ("TABLÓN", (
@@ -69,12 +70,30 @@ HERRAMIENTAS = {
     "MAPA": ("MAPA", (
         "Google Maps integrado en la suite, con vista de satélite, Street View y rutas, y "
         "con capturas de cualquier zona que se pueden guardar o pasar al Tablón.")),
+    "USUARIOS": ("RASTREAR", (
+        "Busca en qué webs existe un nombre de usuario o está registrado un correo, separa "
+        "las que lo confirman de las que no, y guarda cada búsqueda o la lleva al Tablón como "
+        "una identidad.")),
+    "CORREOS": ("CORREOS", (
+        "Escribe un correo al que le faltan letras, con asteriscos en su sitio para probar "
+        "cuáles son, y guarda los resultados en una lista que se puede copiar o llevar al "
+        "Tablón.")),
+    "DORKS": ("DORKS", (
+        "Prepara búsquedas avanzadas en Google, Bing, DuckDuckGo o Yandex para encontrar las "
+        "publicaciones y los reels de Instagram donde sale un usuario, y las abre en el "
+        "Navegador.")),
+    CAPTURA: ("CAPTURA", (
+        "Congela lo que se ve en la ventana de la suite para recortar cualquier zona, y "
+        "copiarla, guardarla en el ordenador o mandarla al Tablón o al Baúl.")),
 }
 A_MANO = {
     "BAUL": ("BAÚL", (
         "Guarda en un mismo sitio los archivos y las notas de todos los escritorios del "
         "Tablón, incluso los que ya se han borrado de él, para poder usarlos desde cualquier "
         "herramienta.")),
+    "DRIVE": ("DRIVE", (
+        "Google Drive integrado en la suite, con la propia cuenta, y con capturas de cualquier "
+        "zona que se pueden guardar o pasar al Tablón.")),
     "IA": ("IA", (
         "Panel lateral con las webs oficiales de Claude, ChatGPT y Gemini, cada una con su "
         "propia cuenta y sus conversaciones, que se mantienen abiertas al cambiar de "
@@ -86,6 +105,10 @@ A_MANO = {
     "NAVEGADOR": ("NAVEGADOR", (
         "Navegador web en el panel lateral para consultar cualquier página sin salir de la "
         "suite, que sigue abierto mientras se trabaja con el resto de herramientas.")),
+    "KERMINAL": ("KERMINAL", (
+        "Terminal en el panel lateral con una lista de comandos al lado, que se guardan una vez "
+        "y se ejecutan con un clic, y que sigue abierta mientras se trabaja con el resto de "
+        "herramientas.")),
 }
 
 
@@ -268,8 +291,108 @@ def _navegador(p):
     p.rayas(134, 48, (92, 80, 92, 64), GRIS, paso=11)
 
 
+def _rastrear(p):
+    for x, y, color in ((40, 14, COLORES[2]), (40, 62, COLORES[0]), (184, 14, COLORES[0]),
+                        (184, 62, COLORES[2])):  # las webs: en unas está y en otras no
+        p.linea(140, 52, x + 28, y + 14, color=ACENTO_HOVER if color == COLORES[2] else BORDE,
+                grosor=2.4 if color == COLORES[2] else 1.2)
+        p.caja(x, y, x + 56, y + 28, SUPERFICIE2, color, radio=4)
+        p.rayas(x + 9, y + 10, (22, 15), GRIS, paso=8)
+        cx, cy = x + 44, y + 14
+        if color == COLORES[2]:
+            p.linea(cx - 5, cy, cx - 1.5, cy + 4, cx + 5, cy - 4, color=color, grosor=2)
+        else:
+            p.linea(cx - 4, cy - 4, cx + 4, cy + 4, color=color, grosor=2)
+            p.linea(cx - 4, cy + 4, cx + 4, cy - 4, color=color, grosor=2)
+    p.linea(154, 66, 169, 81, color=COLORES[4], grosor=5)  # la lupa, con el usuario dentro
+    p.circulo(140, 52, 22, SUPERFICIE2, COLORES[4], grosor=2.4)
+    p.circulo(140, 46, 5.5, TEXTO)
+    p.d.pieslice(p._g(129.5, 54, 150.5, 75), 180, 360, TEXTO)
+
+
+def _correos(p):
+    p.caja(98, 10, 182, 56, SUPERFICIE2, ACENTO_HOVER, radio=4)  # el sobre
+    p.linea(100, 13, 140, 38, 180, 13, color=ACENTO_HOVER, grosor=2)
+    p.circulo(182, 12, 5, COLORES[0])
+    p.caja(40, 66, 240, 92, SUPERFICIE, BORDE, radio=5)  # el correo, con sus huecos
+    for i, x in enumerate(range(54, 230, 17)):
+        if i == 6:  # la arroba
+            p.circulo(x, 79, 5.5, None, COLORES[4], grosor=1.8)
+            p.circulo(x, 79, 1.8, COLORES[4])
+        elif i in (1, 2, 4):  # lo que no se sabe
+            for dx, dy in ((0, 5), (4.3, 2.5), (4.3, -2.5)):
+                p.linea(x - dx, 79 - dy, x + dx, 79 + dy, color=COLORES[1], grosor=1.8)
+        else:
+            p.linea(x - 4.5, 79, x + 4.5, 79, color=TEXTO, grosor=3)
+
+
+def _dorks(p):
+    p.caja(40, 12, 240, 36, SUPERFICIE2, ACENTO_HOVER, radio=12)  # lo que se busca
+    p.circulo(56, 23, 4.5, None, TEXTO, grosor=1.8)
+    p.linea(59.5, 26.5, 63, 30, color=TEXTO, grosor=2)
+    for x, largo, color in ((74, 30, COLORES[4]), (112, 46, COLORES[1]), (166, 26, COLORES[3])):
+        p.linea(x, 24, x + largo, 24, color=color, grosor=3)
+    for x, color in ((40, COLORES[0]), (110, COLORES[4]), (180, COLORES[3])):  # lo que sale
+        p.caja(x, 46, x + 60, 94, SUPERFICIE2, BORDE, radio=4)
+        p.caja(x + 6, 52, x + 54, 74, color, radio=2)
+        p.rayas(x + 7, 81, (40, 26), GRIS)
+    p.forma(135, 56, 135, 70, 147, 63, relleno=TEXTO)  # un reel
+
+
+def _captura(p):
+    p.caja(40, 12, 240, 94, SUPERFICIE2, BORDE, radio=5)  # la ventana, congelada
+    p.caja(48, 20, 78, 86, SUPERFICIE, radio=3)
+    p.rayas(53, 30, (20, 15, 20, 12, 17), BORDE, paso=11)
+    p.foto(112, 34, 208, 82)
+    x1, y1, x2, y2 = 102, 26, 218, 89  # el recuadro, con sus esquinas
+    for x in range(x1 + 16, x2 - 16, 10):
+        for y in (y1, y2):
+            p.linea(x, y, x + 5, y, color=TEXTO, grosor=1.2)
+    for y in range(y1 + 14, y2 - 14, 10):
+        for x in (x1, x2):
+            p.linea(x, y, x, y + 5, color=TEXTO, grosor=1.2)
+    for x, dx in ((x1, 11), (x2, -11)):
+        for y, dy in ((y1, 11), (y2, -11)):
+            p.linea(x + dx, y, x, y, x, y + dy, color=COLORES[0], grosor=2.6)
+
+
+def _drive(p):
+    p.forma(44, 20, 86, 20, 94, 29, 44, 29, relleno=ACENTO_HOVER)  # una carpeta
+    p.caja(44, 27, 124, 84, ACENTO, ACENTO_HOVER, radio=4)
+    p.rayas(54, 66, (44, 30), TEXTO, paso=8)
+    p.linea(130, 56, 156, 56, color=COLORES[4], grosor=2)  # va a la nube y vuelve
+    p.forma(154, 50, 154, 62, 163, 56, relleno=COLORES[4])
+    p.forma(132, 50, 132, 62, 123, 56, relleno=COLORES[4])
+    for x, y, r in ((186, 60, 16), (206, 44, 21), (228, 60, 16)):
+        p.circulo(x, y, r + 1.5, COLORES[3])
+    p.caja(184.5, 50, 229.5, 77.5, COLORES[3], radio=2)
+    for x, y, r in ((186, 60, 16), (206, 44, 21), (228, 60, 16)):
+        p.circulo(x, y, r - 0.5, SUPERFICIE2)
+    p.caja(186, 46, 228, 75.5, SUPERFICIE2, radio=2)
+    p.linea(207, 68, 207, 42, color=TEXTO, grosor=2.4)
+    p.linea(198, 51, 207, 42, 216, 51, color=TEXTO, grosor=2.4)
+
+
+def _kerminal(p):
+    p.caja(40, 12, 164, 94, COLUMNA, ACENTO_HOVER, radio=5)  # la terminal
+    p.linea(41, 31, 163, 31, color=BORDE)
+    for i, color in enumerate((COLORES[0], COLORES[1], COLORES[2])):
+        p.circulo(52 + i * 10, 22, 2.8, color)
+    p.linea(50, 38, 56, 43, 50, 48, color=COLORES[2], grosor=2)
+    p.rayas(63, 43, (52,), TEXTO)
+    p.rayas(50, 57, (88, 66), GRIS, paso=9)
+    p.linea(50, 76, 56, 81, 50, 86, color=COLORES[2], grosor=2)
+    p.caja(63, 76, 70, 86, COLORES[4], radio=1)
+    for y in (12, 41, 70):  # los comandos, cada uno con su botón
+        p.caja(174, y, 240, y + 24, SUPERFICIE2, BORDE, radio=4)
+        p.forma(183, y + 6, 183, y + 18, 193, y + 12, relleno=COLORES[4])
+        p.rayas(201, y + 9, (30, 20), GRIS)
+
+
 DIBUJOS = {"DATOS": _tablon, "MUTUALS": _mutuals, "METADATOS": _metadatos, "FOTOGRAMETRIA": _medir, "MAPA": _mapa,
-           "BAUL": _baul, "IA": _ia, "REDES": _redes, "NAVEGADOR": _navegador}
+           "BAUL": _baul, "IA": _ia, "REDES": _redes, "NAVEGADOR": _navegador,
+           "USUARIOS": _rastrear, "CORREOS": _correos, "DORKS": _dorks, CAPTURA: _captura, "DRIVE": _drive,
+           "KERMINAL": _kerminal}
 
 
 def _dibujar(carpeta):
@@ -666,7 +789,8 @@ class Guia(tk.Frame):
         self.total = 0   # el alto de todo
 
         self.titulos = [self._titulo("INICIO", (FUENTE_TITULO, 24, "bold"), TEXTO, 16, 14)]
-        # Todas seguidas, en una sola rejilla: son 9 y llenan las 3 filas sin dejar huecos
+        # Todas seguidas, en una sola rejilla: son 15 (las de la columna de la suite) y llenan las
+        # 5 filas sin dejar huecos; a las de abajo se llega con la rueda
         self.grupos = [self._grupo({**HERRAMIENTAS, **A_MANO}, abrir)]
         try:  # al pasar el ratón por una tarjeta, una línea de fuego encima
             self.fuego = LineaFuego(self.lienzo)

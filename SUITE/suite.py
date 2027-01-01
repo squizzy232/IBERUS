@@ -42,7 +42,7 @@ import seleccion  # noqa: E402
 import sonido  # noqa: E402
 from actualizar import CARPETAS, Actualizador  # noqa: E402
 from tareas import Tareas  # noqa: E402
-from guia import Guia  # noqa: E402
+from guia import CAPTURA, Guia  # noqa: E402
 
 # Arrastrar archivos: al estar metidas aquí dentro, las herramientas no reciben
 # lo que se suelta encima; lo recibe la suite y se lo pasa a la que esté abierta
@@ -1020,10 +1020,10 @@ class Suite(VentanaBase):
         # Del nombre más largo al más corto
         # (y entre ellas, la captura de todo lo que se ve en la ventana: ver captura.py)
         botones = [(n, c, lambda c=c: self.abrir(c)) for n, _d, c in HERRAMIENTAS if c]
-        botones.append(("Captura", "captura", self._capturar))
+        botones.append(("Captura", CAPTURA, self._capturar))
         for nombre, clave, comando in sorted(botones, key=lambda b: -len(b[0])):
             self._boton_menu(lat, clave, nombre.upper(), comando)
-        self.btn_captura = self.menu["captura"]
+        self.btn_captura = self.menu[CAPTURA]
 
         # Las demás categorías, seguidas: el panel lateral, el baúl (los archivos de todas) y
         # el idioma
@@ -2099,6 +2099,8 @@ class Suite(VentanaBase):
         if carpeta == BAUL:
             if not self.cajon_abierto:
                 self.alternar_baul()
+        elif carpeta == CAPTURA:
+            self._capturar()
         elif carpeta in PANELES:
             if not (self.panel_abierto and self.en_panel == carpeta):
                 self.alternar_panel(carpeta)

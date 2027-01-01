@@ -217,6 +217,30 @@ TEXTOS = {
         "jede in ihrem Tab und mit eigener Sitzung, die beim Wechsel des Werkzeugs geöffnet bleiben."),
     "Mutuals de @{} incompletos": ("Mutuals of @{} incomplete", "Mutuals de @{} incomplets", "Mutuals von @{} unvollständig"),
     "Mutuals de @{} sin comprobar": ("Mutuals of @{} unverified", "Mutuals de @{} non vérifiés", "Mutuals von @{} ungeprüft"),
+    "Busca en qué webs existe un nombre de usuario o está registrado un correo, separa las que lo confirman de las que no, y guarda cada búsqueda o la lleva al Tablón como una identidad.": (
+        "Finds which websites have a given username or a registered email, separates those that confirm it from those that don't, and saves each search or sends it to the Board as an identity.",
+        "Cherche sur quels sites existe un nom d'utilisateur ou est enregistré un e-mail, sépare ceux qui le confirment des autres, et garde chaque recherche ou l'envoie au Tableau comme une identité.",
+        "Sucht, auf welchen Websites ein Benutzername existiert oder eine E-Mail registriert ist, trennt bestätigte Treffer von den übrigen und speichert jede Suche oder schickt sie als Identität an die Pinnwand."),
+    "Escribe un correo al que le faltan letras, con asteriscos en su sitio para probar cuáles son, y guarda los resultados en una lista que se puede copiar o llevar al Tablón.": (
+        "Writes an email with missing letters, with asterisks in their place to try out which ones they are, and saves the results in a list that can be copied or sent to the Board.",
+        "Écrit un e-mail auquel il manque des lettres, avec des astérisques à leur place pour essayer lesquelles conviennent, et garde les résultats dans une liste à copier ou à envoyer au Tableau.",
+        "Schreibt eine E-Mail-Adresse, der Buchstaben fehlen, mit Sternchen an deren Stelle zum Ausprobieren, und speichert die Ergebnisse in einer Liste, die kopiert oder an die Pinnwand geschickt werden kann."),
+    "Prepara búsquedas avanzadas en Google, Bing, DuckDuckGo o Yandex para encontrar las publicaciones y los reels de Instagram donde sale un usuario, y las abre en el Navegador.": (
+        "Prepares advanced searches on Google, Bing, DuckDuckGo or Yandex to find the Instagram posts and reels where a user appears, and opens them in the Browser.",
+        "Prépare des recherches avancées sur Google, Bing, DuckDuckGo ou Yandex pour trouver les publications et les reels d'Instagram où apparaît un utilisateur, et les ouvre dans le Navigateur.",
+        "Bereitet erweiterte Suchen in Google, Bing, DuckDuckGo oder Yandex vor, um die Instagram-Beiträge und Reels zu finden, in denen ein Benutzer vorkommt, und öffnet sie im Browser."),
+    "Congela lo que se ve en la ventana de la suite para recortar cualquier zona, y copiarla, guardarla en el ordenador o mandarla al Tablón o al Baúl.": (
+        "Freezes what is shown in the suite's window to crop any area, and copy it, save it to the computer or send it to the Board or the Chest.",
+        "Fige ce qu'on voit dans la fenêtre de la suite pour recadrer n'importe quelle zone, et la copier, l'enregistrer sur l'ordinateur ou l'envoyer au Tableau ou au Coffre.",
+        "Friert das Fenster der Suite ein, um einen beliebigen Bereich auszuschneiden und ihn zu kopieren, auf dem Computer zu speichern oder an die Pinnwand oder in die Truhe zu schicken."),
+    "Google Drive integrado en la suite, con la propia cuenta, y con capturas de cualquier zona que se pueden guardar o pasar al Tablón.": (
+        "Google Drive built into the suite, with your own account, and with captures of any area that can be saved or sent to the Board.",
+        "Google Drive intégré à la suite, avec son propre compte, et des captures de n'importe quelle zone à enregistrer ou à envoyer au Tableau.",
+        "In die Suite integriertes Google Drive mit dem eigenen Konto sowie Aufnahmen beliebiger Bereiche, die gespeichert oder an die Pinnwand geschickt werden können."),
+    "Terminal en el panel lateral con una lista de comandos al lado, que se guardan una vez y se ejecutan con un clic, y que sigue abierta mientras se trabaja con el resto de herramientas.": (
+        "Terminal in the side panel with a list of commands next to it, saved once and run with one click, which stays open while working with the other tools.",
+        "Terminal dans le panneau latéral avec une liste de commandes à côté, enregistrées une fois et lancées d'un clic, qui reste ouvert pendant l'utilisation des autres outils.",
+        "Terminal in der Seitenleiste mit einer Befehlsliste daneben: einmal speichern, mit einem Klick ausführen. Es bleibt bei der Arbeit mit den anderen Werkzeugen geöffnet."),
 }
 
 
@@ -273,6 +297,12 @@ TEXTOS_RU = {
     "Panel lateral con las webs oficiales de Instagram, Twitter, YouTube y LinkedIn, cada una en su pestaña y con su propia sesión, que se mantienen abiertas al cambiar de herramienta.": "Боковая панель с официальными сайтами Instagram, Twitter, YouTube и LinkedIn, каждый на своей вкладке и со своим входом; они остаются открытыми при смене инструмента.",
     "Mutuals de @{} incompletos": "Взаимные @{}: список неполный",
     "Mutuals de @{} sin comprobar": "Взаимные @{}: не проверено",
+    "Busca en qué webs existe un nombre de usuario o está registrado un correo, separa las que lo confirman de las que no, y guarda cada búsqueda o la lleva al Tablón como una identidad.": "Ищет, на каких сайтах есть имя пользователя или зарегистрирована почта, отделяет подтвердившие от остальных и сохраняет каждый поиск или отправляет его на Доску как личность.",
+    "Escribe un correo al que le faltan letras, con asteriscos en su sitio para probar cuáles son, y guarda los resultados en una lista que se puede copiar o llevar al Tablón.": "Записывает адрес почты с неизвестными буквами, ставя на их место звёздочки для подбора, и хранит результаты в списке, который можно скопировать или отправить на Доску.",
+    "Prepara búsquedas avanzadas en Google, Bing, DuckDuckGo o Yandex para encontrar las publicaciones y los reels de Instagram donde sale un usuario, y las abre en el Navegador.": "Готовит расширенные запросы в Google, Bing, DuckDuckGo или Yandex, чтобы найти публикации и reels в Instagram, где встречается пользователь, и открывает их в Браузере.",
+    "Congela lo que se ve en la ventana de la suite para recortar cualquier zona, y copiarla, guardarla en el ordenador o mandarla al Tablón o al Baúl.": "Замораживает окно пакета, чтобы вырезать любую область и скопировать её, сохранить на компьютер или отправить на Доску или в Сундук.",
+    "Google Drive integrado en la suite, con la propia cuenta, y con capturas de cualquier zona que se pueden guardar o pasar al Tablón.": "Google Drive внутри пакета, со своим аккаунтом, а также снимки любой области, которые можно сохранить или отправить на Доску.",
+    "Terminal en el panel lateral con una lista de comandos al lado, que se guardan una vez y se ejecutan con un clic, y que sigue abierta mientras se trabaja con el resto de herramientas.": "Терминал в боковой панели со списком команд рядом: они сохраняются один раз и запускаются одним щелчком; он остаётся открытым, пока вы работаете с другими инструментами.",
 }
 
 # Árabe estándar: "español": "árabe" (idioma.py le da la forma para Tk; ver arabe.py)
@@ -362,4 +392,10 @@ TEXTOS_AR = {
     "Panel lateral con las webs oficiales de Instagram, Twitter, YouTube y LinkedIn, cada una en su pestaña y con su propia sesión, que se mantienen abiertas al cambiar de herramienta.": "لوحة جانبية فيها المواقع الرسمية لـ Instagram وTwitter وYouTube وLinkedIn، لكل منها تبويبه وجلسته الخاصة، وتبقى مفتوحة عند تغيير الأداة.",
     "Mutuals de @{} incompletos": "المتابعات المتبادلة لـ @{} غير مكتملة",
     "Mutuals de @{} sin comprobar": "المتابعات المتبادلة لـ @{} لم يتم التحقق منها",
+    "Busca en qué webs existe un nombre de usuario o está registrado un correo, separa las que lo confirman de las que no, y guarda cada búsqueda o la lleva al Tablón como una identidad.": "تبحث عن المواقع التي يوجد فيها اسم مستخدم أو سُجّل فيها بريد، وتفصل المواقع التي تؤكد ذلك عن غيرها، وتحفظ كل بحث أو تنقله إلى اللوحة كهوية.",
+    "Escribe un correo al que le faltan letras, con asteriscos en su sitio para probar cuáles son, y guarda los resultados en una lista que se puede copiar o llevar al Tablón.": "تكتب بريدًا تنقصه حروف، مع وضع نجوم في مكانها لتجربة الحروف الممكنة، وتحفظ النتائج في قائمة يمكن نسخها أو نقلها إلى اللوحة.",
+    "Prepara búsquedas avanzadas en Google, Bing, DuckDuckGo o Yandex para encontrar las publicaciones y los reels de Instagram donde sale un usuario, y las abre en el Navegador.": "تجهّز عمليات بحث متقدمة في Google أو Bing أو DuckDuckGo أو Yandex للعثور على منشورات Instagram ومقاطع reels التي يظهر فيها مستخدم، وتفتحها في المتصفح.",
+    "Congela lo que se ve en la ventana de la suite para recortar cualquier zona, y copiarla, guardarla en el ordenador o mandarla al Tablón o al Baúl.": "تجمّد ما يظهر في نافذة البرنامج لقص أي منطقة، ثم نسخها أو حفظها على الحاسوب أو إرسالها إلى اللوحة أو الصندوق.",
+    "Google Drive integrado en la suite, con la propia cuenta, y con capturas de cualquier zona que se pueden guardar o pasar al Tablón.": "Google Drive مدمج في البرنامج بحسابك الخاص، مع لقطات لأي منطقة يمكن حفظها أو نقلها إلى اللوحة.",
+    "Terminal en el panel lateral con una lista de comandos al lado, que se guardan una vez y se ejecutan con un clic, y que sigue abierta mientras se trabaja con el resto de herramientas.": "طرفية في اللوحة الجانبية بجانبها قائمة أوامر تُحفظ مرة واحدة وتُنفَّذ بنقرة، وتبقى مفتوحة أثناء العمل بباقي الأدوات.",
 }
